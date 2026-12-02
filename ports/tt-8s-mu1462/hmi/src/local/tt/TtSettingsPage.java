@@ -11,7 +11,8 @@ import de.esolutions.hmi.widgets.audi.evo.widgets.menu.MenuController;
  * v63: appends our setting rows to a stock menu (ScreenHook decides where: the navigation app's
  * map options drawer, and MENU -> Settings -> MMI settings).
  *
- * The row is built like the stock WLAN page's drop-down (ConnectivityScreenBag4.cMOPTWLANMAIN):
+ * v65: one row per entry in Settings (all the agreed settings), in Settings order.
+ * Each row is built like the stock WLAN page's drop-down (ConnectivityScreenBag4.cMOPTWLANMAIN):
  * MenuItemController + CompositeRendererHigh, bitmaps, insets 6, type 64 (TYPE_COMBO_BOX) - with
  * our own texts (ScreenHook.text) and our own ChoiceModel instead of a stock model ID. Like the
  * settings and map-options rows around it, it sets no fonts (theme defaults).
@@ -30,7 +31,6 @@ final class TtSettingsPage {
     /** Adds our rows to the first menu found under root. where: for the log; app: the host app number. */
     static void addRows(Object root, String where, int app) {
         int base = app * 100000;
-        int t = base + ScreenHook.TEXT_SUFFIX;
         MenuController menu = findMenu(root, 0);
         if (menu == null) {
             RgdBus.note(new StringBuffer("settings page: no menu in ").append(where).append(", left as stock").toString());
@@ -40,26 +40,44 @@ final class TtSettingsPage {
         RgdBus.note(new StringBuffer("settings page: ").append(where).append(" menu has ")
             .append(kids == null ? 0 : kids.size()).append(" children").toString());
 
+        for (int i = 0; i < Settings.COUNT; i++) {
+            try {
+                menu.add(row(i, base, where));
+            } catch (Throwable e) {
+                RgdBus.note(new StringBuffer("settings page: ").append(Settings.label(i)).append(" row failed in ")
+                    .append(where).append(": ").append(String.valueOf(e)).toString());
+            }
+        }
+        RgdBus.note(new StringBuffer("settings page: ").append(Settings.COUNT).append(" rows added to ")
+            .append(where).toString());
+    }
+
+    /** One drop-down row (stock WLAN-page recipe) for setting i. */
+    private static TtSettingRow row(int i, int base, String where) {
+        int t = base + ScreenHook.TEXT_SUFFIX + Settings.firstText(i);
+        int n = Settings.choices(i);
+        int[] ids = new int[n];
+        for (int c = 0; c < n; c++) {
+            ids[c] = t + 1 + c;
+        }
         TtSettingRow row = new TtSettingRow();
         CompositeRendererHigh r = new CompositeRendererHigh(row);
         row.setRenderer(r);
         row.setBitmaps(BITMAPS);
-        row.setTextIds(new int[] {t + ScreenHook.T_OFF, t + ScreenHook.T_NEAR, t + ScreenHook.T_ALWAYS});
-        row.setLabelId(t + ScreenHook.T_CARD);
+        row.setTextIds(ids);
+        row.setLabelId(t);
         row.setGlassplateInsetsBottom(6);
         row.setGlassplateInsetsTop(6);
-        row.setInternalID(base + ScreenHook.ROW_CARD);
+        row.setInternalID(base + ScreenHook.ROW_BASE + i);
         row.setType(64);
-        ChoiceModel model = new ChoiceModel(base + ScreenHook.MODEL_CARD);
-        model.setValue(Card.mode());
-        model.setChoiceListener(new CardChoice(model));
+        ChoiceModel model = new ChoiceModel(base + ScreenHook.MODEL_BASE + i);
+        model.setValue(Settings.get(i));
+        model.setChoiceListener(new SettingChoice(model, i));
         row.setModel(model);
         row.ttModel = model;
+        row.ttRow = i;
         row.where = where;
-
-        menu.add(row);
-        RgdBus.note(new StringBuffer("settings page: card row added to ").append(where)
-            .append(" (value ").append(model.getValue()).append(')').toString());
+        return row;
     }
 
     private static MenuController findMenu(Object w, int depth) {

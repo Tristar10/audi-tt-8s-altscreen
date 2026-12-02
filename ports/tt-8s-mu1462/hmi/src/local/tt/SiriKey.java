@@ -1,6 +1,5 @@
 package local.tt;
 
-import java.io.File;
 
 import de.audi.app.sdsmanager.AppSDSManager;
 import de.audi.app.sdsmanager.apps.terminalmode.ITerminalModeSDSHandler;
@@ -19,10 +18,10 @@ import de.audi.app.sdsmanager.apps.terminalmode.ITerminalModeSDSHandler;
  * code does what a long press does - handlePTTLong(), then the long-press release - so the phone
  * gets Siri button down + up, like a short press of a Siri button.
  *
- * Audi voice control instead: /mnt/app/root/tt-voice-audi (kit: sh tt.sh voice audi).
+ * Audi voice control instead: /mnt/app/root/tt-voice-audi (kit: sh tt.sh voice audi), or the
+ * "Voice button" menu row until the MMI restarts (/tmp/tt-voice, v65; see Settings.voiceAudi).
  */
 public final class SiriKey {
-    private static final File AUDI = new File("/mnt/app/root/tt-voice-audi");
     /** AppSDSManager.getPTTBlocked(): 5 = external speech blocked (stock isExternalSDSBlocked). */
     private static final int EXTERNAL_BLOCKED = 5;
 
@@ -32,8 +31,8 @@ public final class SiriKey {
     /** true: the voice button's short press should start Siri. Never throws. */
     public static boolean shortPress(Object handler, Object manager) {
         try {
-            if (AUDI.exists()) {
-                RgdBus.note("voice button: Audi voice control (tt-voice-audi)");
+            if (Settings.voiceAudi()) {
+                RgdBus.note("voice button: Audi voice control (setting)");
                 return false;
             }
             if (!(handler instanceof ITerminalModeSDSHandler) || !(manager instanceof AppSDSManager)) {

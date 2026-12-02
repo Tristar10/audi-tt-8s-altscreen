@@ -2,6 +2,7 @@ package local.tt;
 
 import java.util.List;
 
+import de.audi.atip.hmi.model.ChoiceModel;
 import de.esolutions.hmi.widgets.audi.base.widgets.AbstractWidgetController;
 import de.esolutions.hmi.widgets.audi.evo.widgets.ComboBoxController;
 import de.esolutions.hmi.widgets.audi.evo.widgets.menu.MenuItemController;
@@ -14,6 +15,8 @@ import de.esolutions.hmi.widgets.audi.evo.widgets.menu.MenuItemController;
 public class TtSettingRow extends MenuItemController {
     /** Our ChoiceModel (set by TtSettingsPage). */
     public Object ttModel;
+    /** Settings row index (v65). */
+    public int ttRow;
     /** Where the row was added (for the log). */
     public String where = "";
 
@@ -24,7 +27,19 @@ public class TtSettingRow extends MenuItemController {
     protected void afterConnected() {
         super.afterConnected();
         try {
-            StringBuffer b = new StringBuffer("settings page: row connected in ").append(where).append(", model ")
+            // v65: the map-options drawer is built once; show what tt.sh or the other menu set since.
+            if (ttModel instanceof ChoiceModel) {
+                ChoiceModel m = (ChoiceModel) ttModel;
+                int now = Settings.get(ttRow);
+                if (m.getValue() != now) {
+                    m.setValue(now);
+                }
+            }
+        } catch (Throwable t) {
+            RgdBus.note(new StringBuffer("settings page: row refresh failed ").append(String.valueOf(t)).toString());
+        }
+        try {
+            StringBuffer b = new StringBuffer("settings page: ").append(Settings.label(ttRow)).append(" connected in ").append(where).append(", model ")
                 .append(getModel() == ttModel ? "ours" : String.valueOf(getModel())).append(", children");
             List kids = getChildren();
             for (int i = 0; kids != null && i < kids.size(); i++) {

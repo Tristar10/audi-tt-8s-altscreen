@@ -16,14 +16,12 @@ import java.io.FileOutputStream;
  * Starts when a route starts; a route off or a phone disconnect shorter than 2 minutes stays in
  * the same file; ends 2 minutes after the route stopped. Saved to the SD card (/fs/sda0 or
  * /fs/sdb0, folder tt-routes, last 20 routes) or, without a card, to /tmp/tt-routes (last 3,
- * lost at an MMI restart). Off: /tmp/tt-rec-off (until restart), /mnt/app/root/tt-rec-off (v60, for good). Java 1.4 class library: StringBuffer only.
+ * lost at an MMI restart). Off: /tmp/tt-rec-off (until restart), /mnt/app/root/tt-rec-off (v60, for good); see Settings.recorderOff (v65). Java 1.4 class library: StringBuffer only.
  */
 final class RouteRec implements Runnable {
     private static final String[] CARDS = {"/fs/sda0", "/fs/sdb0"};
     private static final File RAM = new File("/tmp/tt-routes");
-    private static final File OFF = new File("/tmp/tt-rec-off");
     /** v60: off for good (installer / sh tt.sh routerec never), survives MMI restarts. */
-    private static final File OFF_FLASH = new File("/mnt/app/root/tt-rec-off");
     private static final File MARK = new File("/tmp/tt-mark");
     private static final long END_AFTER = 120000L;
     private static final long MAX_BYTES = 20L * 1024L * 1024L;
@@ -251,7 +249,7 @@ final class RouteRec implements Runnable {
     }
 
     private static boolean off() {
-        return OFF.exists() || OFF_FLASH.exists();
+        return Settings.recorderOff();
     }
 
     private static String readMark() {

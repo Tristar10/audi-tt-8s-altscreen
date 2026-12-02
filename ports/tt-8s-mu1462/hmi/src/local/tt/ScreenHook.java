@@ -3,7 +3,7 @@ package local.tt;
 import java.io.File;
 
 /**
- * v63: our settings in the stock MMI menus, prototype ("iPhone turn card" drop-down).
+ * v63: our settings in the stock MMI menus (v63 prototype: "iPhone turn card"; v65: all rows, see Settings).
  *
  * PatchZoom adds three calls to framework classes shared by every HMI app:
  *   AbstractScreenFactory.getScreen(id, terminal):   return ScreenHook.created(screen, this, id, terminal)
@@ -15,7 +15,7 @@ import java.io.File;
  *     (NaviScreenFactory.getOptionDrawers); our row is appended to the second
  *   - MENU -> Settings -> MMI settings (screen 1100040, SettingsScreenBag2.sETTINGSMMIMAIN)
  * (The first idea, Options -> About Apple CarPlay, cannot be opened while CarPlay runs.)
- * Our texts use the top of the host app's own ID range (app = id / 100000): suffix 99900-99903,
+ * Our texts use the top of the host app's own ID range (app = id / 100000): suffix 99900 + index in Settings.TEXTS,
  * e.g. 499900 in the navigation app (4), 1199900 in settings (11) - far above any string table,
  * so they cannot hide a stock text, and a lookup through the owning app still reaches this hook.
  * Off: /tmp/tt-settings-off (until restart) or /mnt/app/root/tt-settings-off.
@@ -28,16 +28,9 @@ public final class ScreenHook {
     /** Navigation app number (its screens and texts are 4xxxxx). */
     public static final int NAVI_APP = 4;
     public static final int TEXT_SUFFIX = 99900;
-    public static final int T_CARD = 0;
-    public static final int T_OFF = 1;
-    public static final int T_NEAR = 2;
-    public static final int T_ALWAYS = 3;
-    private static final String[] TEXTS = {
-        "iPhone turn card", "Off", "Near turns", "Always",
-    };
-    /** Our row and model ID suffixes (internal only; never looked up in the stock data pool). */
-    public static final int ROW_CARD = 99990;
-    public static final int MODEL_CARD = 99991;
+    /** Our row and model ID suffixes + setting index (internal only; never looked up in the stock data pool). */
+    public static final int ROW_BASE = 99960;
+    public static final int MODEL_BASE = 99980;
 
     private static final File OFF = new File("/tmp/tt-settings-off");
     private static final File OFF_FLASH = new File("/mnt/app/root/tt-settings-off");
@@ -50,10 +43,10 @@ public final class ScreenHook {
     /** AbstractScreenFactory.getText(id): our text for our IDs, else null (stock lookup). */
     public static String text(int id) {
         int i = id % 100000 - TEXT_SUFFIX;
-        if (i < 0 || i >= TEXTS.length || id < 100000) {
+        if (i < 0 || i >= Settings.TEXTS.length || id < 100000) {
             return null;
         }
-        return TEXTS[i];
+        return Settings.TEXTS[i];
     }
 
     /** AbstractScreenFactory.getScreen(id, terminal): the finished screen, possibly with our rows. */

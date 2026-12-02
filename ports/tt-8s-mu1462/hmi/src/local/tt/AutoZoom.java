@@ -121,7 +121,7 @@ public final class AutoZoom {
         return main >= 14 && main <= 20 || main == 40 || main == 43;
     }
 
-    private static int steps() {
+    static int steps() {
         FileInputStream in = null;
         try {
             if (!STEPS.exists()) {
