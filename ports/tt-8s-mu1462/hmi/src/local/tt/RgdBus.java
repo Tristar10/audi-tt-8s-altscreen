@@ -387,6 +387,12 @@ public final class RgdBus implements Runnable {
             text = new String(payload);
         }
         synchronized (STATE) {
+            // v66 (Logan Donaldson, gitlab.com/logandonaldson/audi-tt-8s-altscreen): Waze sends
+            // source_supports_rg 0 and the value stayed when the driver switched to another app
+            // without unplugging, so the banner stayed empty. A new app that does not send it
+            // starts from the default again.
+            String prevSource = str("source_name");
+            boolean sawSupports = false;
             int start = 0;
             int n = text.length();
             while (start < n) {
@@ -406,6 +412,9 @@ public final class RgdBus implements Runnable {
                 }
                 String key = line.substring(0, a);
                 String val = line.substring(b + 1);
+                if (key.equals("source_supports_rg")) {
+                    sawSupports = true;
+                }
                 Object old = STATE.put(key, val);
                 // v53 (run46: the arrival time crept later every second): the phone re-sends an
                 // unchanged time remaining with every update; only a new value is a new snapshot.
@@ -418,6 +427,9 @@ public final class RgdBus implements Runnable {
                         LANES_AT.put(key.substring(0, u), new Long(System.currentTimeMillis()));
                     }
                 }
+            }
+            if (!sawSupports && !str("source_name").equals(prevSource)) {
+                STATE.remove("source_supports_rg");
             }
         }
     }

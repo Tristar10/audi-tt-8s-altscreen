@@ -109,7 +109,14 @@ firmware(){
 
 # ---- logs (read-only on flash) -----------------------------------------------------------
 if test "$action" = logs; then
-    n=$(date +%Y%m%d-%H%M%S)
+    # some head units have no date command: then the folder name is empty and every save lands in
+    # the same folder (found by Logan Donaldson, gitlab.com/logandonaldson/audi-tt-8s-altscreen);
+    # fall back to a fixed name and count up so a save never overwrites an earlier one
+    n=$(date +%Y%m%d-%H%M%S 2>/dev/null)
+    test -n "$n" || n=nodate
+    i=1
+    while test -e "$D/logs/$n-$i"; do i=$((i + 1)); done
+    n=$n-$i
     L=$D/logs/$n
     mkdir -p "$L" || { say 'Cannot write to the SD card.'; exit 1; }
     for f in /tmp/tt-rgd.log /tmp/tt-rgd.log.1 /tmp/tt-zoom.log /tmp/altscreen111.log /tmp/mu1438-cluster-runtime.log \
@@ -260,7 +267,9 @@ if test "$action" = check; then say 'All checks passed. Nothing was changed.'; e
 
 # ---- install: stage everything next to its target, then swap -------------------------------
 # the clock restarts at 1970 on every boot: a date alone can repeat, so add a counter
-name=$(date +%Y%m%d-%H%M%S)
+name=$(date +%Y%m%d-%H%M%S 2>/dev/null)
+# no date command on some head units (Logan Donaldson): a fixed name, the counter keeps it new
+test -n "$name" || name=nodate
 i=1
 # a name that is new on the car and on the SD card, so the card copy never mixes with an older backup
 while test -e "$BACKUPS/$name-$i" || test -e "$BACKUPS/$name-$i.restored" \

@@ -40,6 +40,11 @@ map is left alone; otherwise the stock code runs.
 - CarPlay's zoom direction is the reverse of the stock one; `/tmp/tt-zoom-invert` flips it.
 - Every decision is logged to `/tmp/tt-zoom.log`.
 
+Zoom is a request to the app (CarPlay `changeMapZoomLevel`); the app decides. Google Maps and
+Apple Maps follow it; Waze does not (user, 2026-12-04). Wireless CarPlay adapters answer the
+request themselves (`status=0`, empty reply) and never pass it on: found by
+[Logan Donaldson](https://gitlab.com/logandonaldson/audi-tt-8s-altscreen) with a Kowan K6. Auto zoom uses the same request, so the same limits apply.
+
 ### Auto zoom at turns (v47)
 
 `local.tt.AutoZoom` uses the same path: when a turn is within 250 m (motorway exits and forks

@@ -85,6 +85,14 @@ reproduced parked, not even by replaying the recorded messages from that drive, 
 still open. If you see it, please don't restart the MMI straight away: park, save the logs
 (the **logs** button, or `sh tt.sh bug what you saw` over SSH), then restart.
 
+**Waze: the map works, the turn panel and wheel zoom do not.** Waze tells the car it sends no turn
+guidance, so our turn panel stays empty, and it does not act on CarPlay's zoom request from the
+steering wheel. Both are up to Waze. Google Maps and Apple Maps support both.
+
+**Wireless CarPlay adapters: no wheel zoom.** Tested by [Logan Donaldson](https://gitlab.com/logandonaldson/audi-tt-8s-altscreen) with a Kowan K6: the adapter
+forwards the cockpit map but answers the zoom request itself, so the phone never sees it. With a
+cable, zoom works.
+
 ## Bug reports
 
 Open an issue with what you saw, the cockpit clock time, the view (Classic or Sport) and, if
@@ -165,5 +173,7 @@ GPL-3.0 (see LICENSE and NOTICE). Built on:
 - [yuedizhibo/MHI2Q-CarPlay-AltScreen](https://github.com/yuedizhibo/MHI2Q-CarPlay-AltScreen)
 - [chefranov](https://github.com/chefranov)'s route-guidance hook from
   [tehfalcon-vw/mhi2-nar-carplay-maps](https://github.com/tehfalcon-vw/mhi2-nar-carplay-maps) (used, not included)
+- [Logan Donaldson](https://gitlab.com/logandonaldson/audi-tt-8s-altscreen)'s fork: the turn-panel fix after switching away from Waze, the logs-folder fix
+  for head units without a `date` command, and the Waze and wireless-adapter findings
 
 Full list: [Credits](ports/tt-8s-mu1462/wiki/Credits.md).

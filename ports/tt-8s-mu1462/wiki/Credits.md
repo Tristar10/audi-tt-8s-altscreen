@@ -14,6 +14,14 @@
 | QNX 6.5 ARM toolchain | [luka-dev/qnx65-armv7-toolchain](https://github.com/luka-dev/qnx65-armv7-toolchain) | See its repository | Upstream native builds |
 | SD-card toolbox | [M.I.B. More Incredible Bash](https://github.com/Mr-MIBonk/M.I.B._More-Incredible-Bash) | See its repository | Root access and the planned SD-card installer |
 
+## Fixes and findings from other forks
+
+| What | From | Where |
+|---|---|---|
+| Turn panel stayed empty after switching from Waze to another app without unplugging (Waze sends `source_supports_rg 0`, which stuck) | [Logan Donaldson](https://gitlab.com/logandonaldson/audi-tt-8s-altscreen) | `RgdBus.merge`, v66 |
+| `logs` saved every time into the same folder on head units without a `date` command | [Logan Donaldson](https://gitlab.com/logandonaldson/audi-tt-8s-altscreen) | `tt-setup.sh` logs and install, v1.0.2 |
+| Waze sends no route guidance; wireless adapters (Kowan K6) answer `changeMapZoomLevel` themselves | [Logan Donaldson](https://gitlab.com/logandonaldson/audi-tt-8s-altscreen) | README known issues, [CarPlay map](CarPlay-map.md) |
+
 The upstream project in turn credits [harman-f](https://github.com/harman-f),
 [luka-dev](https://github.com/luka-dev), [f-io/LIVI](https://github.com/f-io/LIVI) and
 [binarybase](https://github.com/binarybase) (see `NOTICE`).
