@@ -27,6 +27,8 @@ final class SettingChoice implements ChoiceListener {
                 return;
             }
             Settings.set(row, value);
+            // v66: kept over a restart (the supervisor copies it to flash)
+            Settings.snapshot();
             int now = Settings.get(row);
             model.setValue(now);
             RgdBus.note(new StringBuffer("setting: ").append(name).append(" = ")

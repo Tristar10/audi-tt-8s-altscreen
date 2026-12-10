@@ -917,7 +917,11 @@ settings)
     case "${2:-}" in
         off) touch /tmp/tt-settings-off; say "Our setting rows off (stock menus from the next MMI restart for map options, next opening for MMI settings).";;
         on) rm -f /tmp/tt-settings-off; say "Our setting rows on (next MMI restart for map options, next opening for MMI settings).";;
-        *) grep -e "settings page" -e "setting:" -e "card: setting" /tmp/tt-rgd.log | tail -30; say "Usage: sh tt.sh settings on|off   (no argument: the page log)";;
+        reset) rm -f /tmp/tt-choices; test -f /mnt/app/root/tt-choices && { rw; rm -f /mnt/app/root/tt-choices; ro; }; say "Saved menu choices deleted (writes flash). The rows show the defaults again after the next MMI restart.";;
+        *) grep -e "settings page" -e "setting:" -e "card: setting" -e "settings: " /tmp/tt-rgd.log | tail -30
+           say "Menu choices now: $(cat /tmp/tt-choices 2>/dev/null || echo 'none changed since start')   saved: $(cat /mnt/app/root/tt-choices 2>/dev/null || echo none)"
+           grep "menu choices" /tmp/mu1462-supervisor.log 2>/dev/null | tail -3
+           say "Usage: sh tt.sh settings on|off|reset   (no argument: the page log and saved choices)";;
     esac
     ;;
 bug)

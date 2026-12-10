@@ -128,6 +128,8 @@ public final class ZoomGate {
             skinState = skin;
         }
         apply("skin ", skin);
+        // v66: saved menu choices first, before the threads below read the switch files
+        Settings.restore();
         RgdBus.start();
         Layers.start();
     }

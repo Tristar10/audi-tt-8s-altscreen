@@ -8,9 +8,12 @@ import java.io.FileOutputStream;
  * reads and writes the same switch files as the matching sh tt.sh command, so the menu and the
  * kit always agree. Order = order on screen.
  *
- * Saving: the HMI cannot write flash (mounted read-only), so a choice made here lasts until the
- * MMI restarts. Voice button and route recorder also have a flash marker set by tt.sh; the RAM
- * override written here wins over it until the restart.
+ * Saving (v66, v1.0.2): the HMI cannot write flash (mounted read-only). After every choice it
+ * writes all rows to /tmp/tt-choices ("v1" and one number per row); the cockpit supervisor (v10)
+ * copies that line to /mnt/app/root/tt-choices while CarPlay runs. At the next MMI start
+ * restore() applies the saved line once, before anything reads the switch files. A saved menu
+ * choice wins over the tt.sh flash markers (voice button, route recorder); sh tt.sh settings reset
+ * deletes the saved line.
  *
  * Fixed, no row (user, 2026-11-22): zoom memory on, banner transparency 95 %, app ETA bar off,
  * map look-ahead, card position top.
@@ -69,7 +72,63 @@ final class Settings {
     private static final File REC_ON = new File("/tmp/tt-rec-on");
     private static final File REC_FLASH = new File("/mnt/app/root/tt-rec-off");
 
+    private static final File SAVED_RAM = new File("/tmp/tt-choices");
+    private static final File SAVED_FLASH = new File("/mnt/app/root/tt-choices");
+    private static final String SAVED_TAG = "v1";
+
     private Settings() {
+    }
+
+    /**
+     * ZoomGate.skin (MMI start): applies the saved choices once per head-unit boot. When
+     * /tmp/tt-choices is already there (only the HMI restarted), the RAM switch files are newer
+     * than the flash copy and are kept. Never throws.
+     */
+    static void restore() {
+        try {
+            if (SAVED_RAM.exists() || !SAVED_FLASH.exists()) {
+                return;
+            }
+            String line = read(SAVED_FLASH, 64);
+            java.util.StringTokenizer tok = new java.util.StringTokenizer(line, " ");
+            if (!tok.hasMoreTokens() || !SAVED_TAG.equals(tok.nextToken())) {
+                RgdBus.note(new StringBuffer("settings: saved choices ignored (unknown format) [").append(line).append(']').toString());
+                return;
+            }
+            for (int i = 0; i < COUNT && tok.hasMoreTokens(); i++) {
+                String t = tok.nextToken();
+                try {
+                    int v = Integer.parseInt(t);
+                    if (v >= 0 && v < choices(i)) {
+                        set(i, v);
+                    }
+                } catch (Throwable e) {
+                    RgdBus.note(new StringBuffer("settings: restore ").append(label(i)).append(" failed ").append(String.valueOf(e)).toString());
+                }
+            }
+            snapshot();
+            RgdBus.note(new StringBuffer("settings: restored saved choices [").append(line).append(']').toString());
+        } catch (Throwable t) {
+            RgdBus.note(new StringBuffer("settings: restore failed ").append(String.valueOf(t)).toString());
+        }
+    }
+
+    /** After a menu choice: the current value of every row to /tmp/tt-choices for the supervisor. */
+    static void snapshot() throws java.io.IOException {
+        StringBuffer b = new StringBuffer(SAVED_TAG);
+        for (int i = 0; i < COUNT; i++) {
+            b.append(' ').append(get(i));
+        }
+        b.append('\n');
+        File tmp = new File("/tmp/tt-choices.new");
+        write(tmp, b.toString());
+        if (!tmp.renameTo(SAVED_RAM)) {
+            SAVED_RAM.delete();
+            if (!tmp.renameTo(SAVED_RAM)) {
+                write(SAVED_RAM, b.toString());
+                tmp.delete();
+            }
+        }
     }
 
     static int choices(int row) {
@@ -154,7 +213,7 @@ final class Settings {
     /** SiriKey: true = the voice button stays Audi voice control. RAM choice (menu) wins over the flash marker (tt.sh). */
     static boolean voiceAudi() {
         if (VOICE_RAM.exists()) {
-            return "audi".equals(read(VOICE_RAM));
+            return "audi".equals(read(VOICE_RAM, 16));
         }
         return VOICE_FLASH.exists();
     }
@@ -183,11 +242,11 @@ final class Settings {
         }
     }
 
-    private static String read(File f) {
+    private static String read(File f, int max) {
         java.io.FileInputStream in = null;
         try {
             in = new java.io.FileInputStream(f);
-            byte[] b = new byte[16];
+            byte[] b = new byte[max];
             int n = in.read(b);
             return n > 0 ? new String(b, 0, n).trim() : "";
         } catch (Throwable t) {
