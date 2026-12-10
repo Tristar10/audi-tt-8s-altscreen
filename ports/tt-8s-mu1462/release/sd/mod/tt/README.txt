@@ -1,5 +1,5 @@
 TT cockpit CarPlay @@VERSION@@ - Apple/Google Maps on the Audi TT 8S Virtual Cockpit
-Head unit MHI2_US_AU43x_P5180 / MU1462 only. Free software (GPL-3.0); if you paid for
+Head unit @@FW_NAME@@ only. Free software (GPL-3.0); if you paid for
 this, you were scammed. Full guide: https://github.com/Tristar10/audi-tt-8s-altscreen
 
 You need: the M.I.B. (More Incredible Bash) SD card, a computer with Python 3.8+ and
@@ -22,7 +22,11 @@ by itself.
               Builds mod/tt/build/ from those files and checks it matches the tested build.
  4. (automatic) The builder also fetches chefranov's route-guidance hook for the turn panel
               from his official v1.1.10 release (--no-rgd: map only).
- 5. install   Unplug the phone first. Backs up and installs. Then restart the MMI (hold the knob).
+ 5. install   Unplug the phone first. Backs up every file it changes, on the car and on this card,
+              checks both copies, and only then installs. Before you restart, look for
+              'OK    backup: ...' and 'Installed and verified'. Then restart the MMI (hold the knob).
+              Keep mod/tt/backups/ and mod/tt/export/ on the card: with them everything can be
+              put back by hand, even if restore fails.
  6. restore   Puts every changed file back, then restart the MMI.
     logs      Saves logs to mod/tt/logs/ for a bug report.
     recoff    Route recorder off for good (recon: on again).

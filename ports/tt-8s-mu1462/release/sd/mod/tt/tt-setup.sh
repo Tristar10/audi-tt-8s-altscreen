@@ -1,6 +1,6 @@
 #!/bin/sh
 # CarPlay maps on the Audi TT 8S Virtual Cockpit - installer @@VERSION@@
-# For MHI2_US_AU43x_P5180 / MU1462 only: every file is checked by SHA-256 and
+# For @@FW_NAME@@ only: every file is checked by SHA-256 and
 # nothing is changed unless all checks pass.
 # Based on aberbic/Audi-MHI2-Virtual-Cockpit-Altscreen-CarPlay-AndroidAuto (GPL-3.0).
 #
@@ -28,7 +28,7 @@ D=$(cd "$D" && pwd)
 VERSION=@@VERSION@@
 action=${1:-check}
 
-# Stock MU1462 P5180 files.
+# Stock @@FW_SHORT@@ files.
 STOCK_JXE=@@STOCK_JXE@@
 STOCK_AIRPLAY=@@STOCK_AIRPLAY@@
 STOCK_IAP2=@@STOCK_IAP2@@
@@ -102,7 +102,7 @@ trap 'exit 1' 1 2 15
 
 # ---- firmware -------------------------------------------------------------------------
 firmware(){
-    is "$STOCK_JXE" /ifs/lsd.jxe && ok 'HMI image is MU1462 P5180' || bad 'HMI image is not MU1462 P5180 (unsupported firmware)'
+    is "$STOCK_JXE" /ifs/lsd.jxe && ok 'HMI image is @@FW_SHORT@@' || bad 'HMI image is not @@FW_SHORT@@ (unsupported firmware - is there a release for yours?)'
     is "$STOCK_AIRPLAY" /mnt/app/eso/lib/libairplay.so && ok 'CarPlay library is stock' || bad 'CarPlay library differs (unsupported firmware)'
     is "$STOCK_IAP2" /mnt/app/armle/lib/dll/ipod-drvr-iap2.so && ok 'iAP2 driver is stock' || bad 'iAP2 driver differs (unsupported firmware)'
 }
@@ -155,8 +155,19 @@ fi
 
 # ---- restore -----------------------------------------------------------------------------
 if test "$action" = restore; then
-    last=$(ls -d "$BACKUPS"/2* 2>/dev/null | tail -1)
-    test -n "$last" && test -f "$last/manifest" || { say "No backup found in $BACKUPS - nothing to restore."; exit 1; }
+    # The backup of the install that is on the car now: the one whose patched dio_manager is
+    # the current one. Not by name: the head unit's clock starts at 1970 after every boot, so
+    # the date in a backup's name says nothing (v1.0.0 looked only for "2*" names and
+    # found none). The flash copy first, else the copy on the SD card.
+    last=
+    for d in "$BACKUPS"/* "$D"/backups/*; do
+        case "$d" in *.restored|*'*') continue;; esac
+        test -f "$d/manifest" || continue
+        while IFS='|' read -r name dest mode old new; do
+            test "$name" = dio_manager && is "$new" "$dest" && { test -z "$last" && last=$d; }
+        done < "$d/manifest"
+    done
+    test -n "$last" || { say "No backup found for the install on this car (looked in $BACKUPS and mod/tt/backups) - nothing to restore."; ls -l "$BACKUPS" 2>/dev/null; exit 1; }
     backup=$last
     say "Restoring from $last"
     while IFS='|' read -r name dest mode old new; do
@@ -180,8 +191,10 @@ if test "$action" = restore; then
                 || { say "Could not restore $dest"; exit 1; }
         fi
     done < /tmp/tt-ps.$$
-    rmdir "$SBIN/rgd_real" "$RGD" "$K" 2>/dev/null || :
+    rmdir "$SBIN/rgd_real" "$RGD" "$K" "${RT%/*}" 2>/dev/null || :
     mv "$last" "$last.restored"
+    sd=$D/backups/${last##*/}
+    test "$sd" != "$last" && test -d "$sd" && { mv "$sd" "$sd.restored" 2>/dev/null || :; }
     say 'Restored and verified. Restart the MMI (hold the MMI knob) while parked.'
     exit 0
 fi
@@ -246,21 +259,58 @@ test "$fail" = 0 || { say 'Stopped: nothing was changed.'; exit 1; }
 if test "$action" = check; then say 'All checks passed. Nothing was changed.'; exit 0; fi
 
 # ---- install: stage everything next to its target, then swap -------------------------------
-backup=$BACKUPS/$(date +%Y%m%d-%H%M%S)
+# the clock restarts at 1970 on every boot: a date alone can repeat, so add a counter
+name=$(date +%Y%m%d-%H%M%S)
+i=1
+# a name that is new on the car and on the SD card, so the card copy never mixes with an older backup
+while test -e "$BACKUPS/$name-$i" || test -e "$BACKUPS/$name-$i.restored" \
+    || test -e "$D/backups/$name-$i" || test -e "$D/backups/$name-$i.restored"; do i=$((i + 1)); done
+backup=$BACKUPS/$name-$i
 mount -uw /mnt/app && rw_app=1 || { say 'Cannot make /mnt/app writable.'; exit 1; }
 mount -uw /mnt/system && rw_sys=1 || { say 'Cannot make /mnt/system writable.'; exit 1; }
-mkdir -p "$backup" || exit 1
-: > "$backup/manifest"
+sdb=$D/backups/${backup##*/}
+mkdir -p "$backup" && : > "$backup/manifest" || { say "Cannot create the backup folder $backup - stopping, nothing was changed."; exit 1; }
+
+# Until the swap below nothing on the car is replaced: files are only backed up and staged
+# next to their targets as *.tt-new. Any failure before the swap takes all of that away again.
+unstage(){
+    say "FAIL  $1"
+    while IFS='|' read -r name dest mode old new; do
+        rm -f "$dest.tt-new"
+    done < "$backup/manifest"
+    test -n "${2:-}" && rm -f "$2.tt-new"
+    # only our own folders, and only when empty (never a stock folder such as lib-target or jars)
+    rmdir "$SBIN/rgd_real" "$RGD" "$K" "${RT%/*}" 2>/dev/null
+    rm -rf "$backup" "$sdb"
+    backup=
+    say 'Stopped before changing anything: the car is as it was.'
+    exit 1
+}
 
 # name dest mode newhash source
 stage(){
     if test -e "$2"; then
         old=$(h256 "$2")
-        cp "$2" "$backup/$1.before" && is "$old" "$backup/$1.before" || { say "Backup of $2 failed"; exit 1; }
+        cp "$2" "$backup/$1.before" && is "$old" "$backup/$1.before" || unstage "backup of $2 failed (flash full?)"
     else old=absent; fi
     mkdir -p "${2%/*}"
-    cp "$5" "$2.tt-new" && chmod "$3" "$2.tt-new" && is "$4" "$2.tt-new" || { say "Staging $2 failed"; exit 1; }
+    cp "$5" "$2.tt-new" && chmod "$3" "$2.tt-new" && is "$4" "$2.tt-new" || unstage "staging $2 failed (flash full?)" "$2"
     print -r -- "$1|$2|$3|$old|$4" >> "$backup/manifest"
+}
+
+# The backup must be complete, on the car and on the SD card, before anything is replaced.
+# $1: backup folder. Every file the install replaces has a .before copy with the stock checksum,
+# and the manifest names the patched dio_manager, which is how restore finds this backup.
+backup_ok(){
+    n=0; dio=0
+    while IFS='|' read -r name dest mode old new; do
+        if test "$old" != absent; then
+            is "$old" "$1/$name.before" || { say "FAIL  $1/$name.before is missing or damaged"; return 1; }
+            n=$((n + 1))
+        fi
+        test "$name" = dio_manager && test "$dest" = "$BIN" && test "$old" = "$STOCK_DIO" && test "$new" = "$NEW_DIO" && dio=1
+    done < "$1/manifest"
+    test "$dio" = 1 || { say "FAIL  $1/manifest has no dio_manager line: restore could not find this backup"; return 1; }
 }
 stage dio_manager "$BIN" 777 "$NEW_DIO" "$B/dio_manager"
 stage libaltscreen111.so "$LIB" 755 "$NEW_LIB" "$P/libaltscreen111.so"
@@ -300,12 +350,21 @@ if test "$rgd" = 1; then
     stage mm-ipod.real "$SBIN/rgd_real/mm-ipod" 755 "$STOCK_MMIPOD" "$MMIPOD"
     stage mm-ipod "$MMIPOD" 755 "$(h256 /tmp/tt-shim.$$)" /tmp/tt-shim.$$
 fi
+cp "$0" "$backup/tt-setup.sh" 2>/dev/null || :
+backup_ok "$backup" || unstage 'the backup on the car is not complete'
+total=$(grep -c . "$backup/manifest")
+# the same backup on the SD card, checked file by file: install does not go on without it
+mkdir -p "$D/backups" && cp -R "$backup" "$D/backups/" 2>/dev/null \
+    || unstage 'could not copy the backup to the SD card (card full or write-protected?)'
+is "$(h256 "$backup/manifest")" "$sdb/manifest" || unstage 'the backup on the SD card does not match the one on the car'
+backup_ok "$sdb" || unstage 'the backup on the SD card is not complete'
+sync || :
+ok "backup: $total files, $n of them replaced; copies checked on the car ($backup) and on the SD card (mod/tt/backups/${backup##*/})"
+
+# ---- swap: from here on the car changes; restore undoes it ----------------------------------
 while IFS='|' read -r name dest mode old new; do
     mv "$dest.tt-new" "$dest" && is "$new" "$dest" || { say "Could not install $dest - run restore."; exit 1; }
 done < "$backup/manifest"
-cp "$0" "$backup/tt-setup.sh" 2>/dev/null || :
-# a copy of the backup on the SD card as well
-mkdir -p "$D/backups" && cp -R "$backup" "$D/backups/" 2>/dev/null || note 'could not copy the backup to the SD card'
-say "Installed and verified. Backup: $backup (copy on the SD card: mod/tt/backups/)"
+say "Installed and verified. Backup: $backup (copy on the SD card: mod/tt/backups/${backup##*/})"
 say 'Restart the MMI (hold the MMI knob) while parked, then plug the iPhone in.'
 exit 0
