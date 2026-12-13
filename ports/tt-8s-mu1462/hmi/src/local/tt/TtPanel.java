@@ -133,10 +133,17 @@ public final class TtPanel {
                 }
             }
         } catch (Throwable t) {
-            RgdBus.note(new StringBuffer("panel no eal: ").append(String.valueOf(t)).toString());
+            // v66: the EU MU1339 HMI has no such field (EU drive log 2026-12-12: 143 lines in the
+            // first 18 s, then setViewSize supplied the manager as designed): log it once
+            if (!ealNoted) {
+                ealNoted = true;
+                RgdBus.note(new StringBuffer("panel no eal (waiting for setViewSize; logged once): ").append(String.valueOf(t)).toString());
+            }
         }
         return null;
     }
+
+    private static boolean ealNoted;
 
     /** One "panel" playback command; the work is queued on the HMI thread. */
     public static String cmd(String arg) {
