@@ -120,7 +120,8 @@ if test "$action" = logs; then
     L=$D/logs/$n
     mkdir -p "$L" || { say 'Cannot write to the SD card.'; exit 1; }
     for f in /tmp/tt-rgd.log /tmp/tt-rgd.log.1 /tmp/tt-zoom.log /tmp/altscreen111.log /tmp/mu1438-cluster-runtime.log \
-             /tmp/mibr-alt111-gen2.status /tmp/mibr-carplay111.state /tmp/mu1462-supervisor.log /tmp/tt-routes/route-*.txt; do
+             /tmp/mibr-alt111-gen2.status /tmp/mibr-carplay111.state /tmp/mu1462-supervisor.log /tmp/tt-routes/route-*.txt \
+             /dev/shmem/rgd_hook.log; do
         test -f "$f" && cp "$f" "$L/"
     done
     {

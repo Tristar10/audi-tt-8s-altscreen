@@ -393,6 +393,7 @@ public final class RgdBus implements Runnable {
             // starts from the default again.
             String prevSource = str("source_name");
             boolean sawSupports = false;
+            java.util.Hashtable exitSeen = new java.util.Hashtable();
             int start = 0;
             int n = text.length();
             while (start < n) {
@@ -415,6 +416,16 @@ public final class RgdBus implements Runnable {
                 if (key.equals("source_supports_rg")) {
                     sawSupports = true;
                 }
+                // v66: maneuver ids restart after a reroute, so a maneuver re-sent without an
+                // exit field must not keep the old route's exit number.
+                if (key.startsWith("m") && key.endsWith("_type")) {
+                    String pre = key.substring(0, key.length() - 4);
+                    if (!exitSeen.containsKey(pre)) {
+                        exitSeen.put(pre, "0");
+                    }
+                } else if (key.startsWith("m") && key.endsWith("_exit_info")) {
+                    exitSeen.put(key.substring(0, key.length() - 9), "1");
+                }
                 Object old = STATE.put(key, val);
                 // v53 (run46: the arrival time crept later every second): the phone re-sends an
                 // unchanged time remaining with every update; only a new value is a new snapshot.
@@ -430,6 +441,12 @@ public final class RgdBus implements Runnable {
             }
             if (!sawSupports && !str("source_name").equals(prevSource)) {
                 STATE.remove("source_supports_rg");
+            }
+            for (Enumeration e = exitSeen.keys(); e.hasMoreElements();) {
+                String pre = (String) e.nextElement();
+                if ("0".equals(exitSeen.get(pre))) {
+                    STATE.remove(new StringBuffer(pre).append("exit_info").toString());
+                }
             }
         }
     }
@@ -591,7 +608,14 @@ public final class RgdBus implements Runnable {
                 }
                 StringBuffer ep = new StringBuffer("m").append(first).append('_');
                 int eplen = ep.length();
-                exit = exitNumber(str(ep.append("name").toString()));
+                // v66 (exit numbers never showed): the hook asks iOS for the maneuver's own exit
+                // field (iAP2 0x5202 parameter 13) and passes it on as mN_exit_info. The text
+                // search below is only the fallback; Google's text is e.g. "toward X".
+                exit = exitLabel(str(ep.append("exit_info").toString()));
+                if (exit.length() == 0) {
+                    ep.setLength(eplen);
+                    exit = exitNumber(str(ep.append("name").toString()));
+                }
                 if (exit.length() == 0) {
                     ep.setLength(eplen);
                     exit = exitNumber(str(ep.append("after_road").toString()));
@@ -619,7 +643,7 @@ public final class RgdBus implements Runnable {
                 .append(" phase=").append(mState).append(" bar=").append(bar)
                 .append(" turn=").append(turn)
                 .append(" dest=").append(dest).append(" eta=").append(eta)
-                .append(" road=").append(road).append(" next=").append(next);
+                .append(" road=").append(road).append(" next=").append(next).append(" exit=").append(exit);
             String summary = sum.toString();
             if (!summary.equals(lastSummary)) {
                 lastSummary = summary;
@@ -929,6 +953,42 @@ public final class RgdBus implements Runnable {
             return b.toString();
         }
         return "-";
+    }
+
+    /**
+     * Exit number from the phone's exit field (mN_exit_info). Its exact form is not yet seen on
+     * the car, so "Exit 12A", "12A" and "Ausfahrt 23" all give the number. "" if none.
+     */
+    static String exitLabel(String info) {
+        if (info == null) {
+            return "";
+        }
+        String s = info.trim();
+        String n = exitNumber(s);
+        if (n.length() > 0) {
+            return n;
+        }
+        // "12A", "Ausfahrt 23", "Sortie 5": the first word that starts with a digit.
+        int i = 0;
+        while (i < s.length()) {
+            while (i < s.length() && !Character.isLetterOrDigit(s.charAt(i))) {
+                i++;
+            }
+            int k = i;
+            while (k < s.length() && k - i < 6 && Character.isLetterOrDigit(s.charAt(k))) {
+                k++;
+            }
+            // Not a road number such as "I-10" or "A-7".
+            boolean road = i > 0 && (s.charAt(i - 1) == '-' || s.charAt(i - 1) == '/');
+            if (k > i && Character.isDigit(s.charAt(i)) && !road) {
+                return s.substring(i, k).toUpperCase();
+            }
+            while (k < s.length() && Character.isLetterOrDigit(s.charAt(k))) {
+                k++;
+            }
+            i = k;
+        }
+        return "";
     }
 
     /**

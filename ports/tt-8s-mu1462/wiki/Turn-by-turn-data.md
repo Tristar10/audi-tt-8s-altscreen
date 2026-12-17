@@ -31,8 +31,13 @@
   Apple the maneuver id is still used.
 - iOS sends a short `route_state 0` about every 30 s, so "route off" is only
   accepted after 6 s.
-- No separate exit-number field has been seen yet. `RgdBus.exitNumber` takes the
-  token after "exit" in the maneuver text ("Take exit 12A toward ..." gives 12A).
+- Exit numbers: librgd_hook v1.1.10 asks iOS for the maneuver's exit field (iAP2 0x5202
+  parameter 13) and publishes it as `mN_exit_info`. Since v66 `RgdBus.exitLabel` reads that
+  first. If it's missing, `RgdBus.exitNumber` takes the token after "exit" in the maneuver text.
+  Google's text holds no exit number (it sends e.g. "toward X"), and before v66 the jar ignored
+  `mN_exit_info`, so no exit number ever showed. The EU tester's 24-minute Google drive had no
+  `mN_exit_info` at all, so it is not yet known which apps fill it. The hook's own log
+  (`/dev/shmem/rgd_hook.log`) is saved by the logs button since v66.
 
 ## What the apps actually send (parked, v32 log)
 
