@@ -476,6 +476,9 @@ public final class TtPanel {
     private static int posX = Integer.MIN_VALUE;
     private static int posY;
     private static IWrappedNode3D mainRoot;
+    /** v66: the spot mainRoot was placed at, and the stock window position it followed then. */
+    private static String mainSpot;
+    private static int[] mainKdk;
     private static IWrappedNode3DImage mainImage;
     private static IWrappedNode3DText text1;
     private static IWrappedNode3DText text2;
@@ -943,6 +946,8 @@ public final class TtPanel {
             }
         }
         place(mainRoot, spot);
+        mainSpot = spot;
+        mainKdk = spot.startsWith("kdk-") ? kdkWindow() : null;
         String k = t.artKey(mode);
         if (!k.equals(artKey) || mainImage == null) {
             long t0 = System.currentTimeMillis();
@@ -1805,6 +1810,25 @@ public final class TtPanel {
             }
         } catch (Throwable t) {
             RgdBus.note(new StringBuffer("kdk direct failed ").append(String.valueOf(t)).toString());
+        }
+        // v66 (EU tester's Classic log: the stock window moved between 1105,110 and 1050,202 on
+        // a screen change and our panel followed only at its next redraw, 3-10 s later): when the
+        // stock window has moved since the panel was placed, move the panel now. Position only,
+        // no redraw; Sport (skin 1) uses fixed spots and kdkWindow() returns null there.
+        try {
+            IWrappedNode3D r = mainRoot;
+            int[] was = mainKdk;
+            String spot = mainSpot;
+            if (r != null && was != null && ("kdk-large".equals(spot) || "kdk-small".equals(spot))) {
+                int[] now = kdkWindow();
+                if (now != null && (now[0] != was[0] || now[1] != was[1])) {
+                    place(r, spot);
+                    mainKdk = now;
+                    RgdBus.note(new StringBuffer("panel follows stock window ").append(was[0]).append(',')
+                        .append(was[1]).append(" -> ").append(now[0]).append(',').append(now[1]).toString());
+                }
+            }
+        } catch (Throwable ignored) {
         }
         if (kdkAlpha != -2 || !kdkPanelUp) {
             return "idle";
