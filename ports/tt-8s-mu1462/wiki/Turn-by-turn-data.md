@@ -49,6 +49,21 @@
 | Distance to the next turn | Only while moving; rounded as displayed (0.2 mi, 0.1 mi, then 50 ft steps) | `dist_maneuver_m` and `mN_distance` sent |
 | Text language | Chinese on this phone ("W Copper Lakes Ct方面") | English ("Start on W Copper Lakes Dr") |
 
+### Google Maps while driving (drive 61, Houston, 2 min excerpt)
+
+Parked sessions leave several fields empty; on a real drive Google fills them:
+
+- Time remaining (`time_remaining_seconds`) counts down (2880 to 2700 s). Parked it stays 0.
+- Distance to the next turn (`dist_maneuver_m`, `_str`, `_units`) updates in display steps.
+- One maneuver at a time (`maneuver_list` "4", then "5", "6" of 16-21); the first few come
+  together at route start. `mN_distance` gives the maneuver's distance (17702 m to the ramp).
+- Types seen: 11 start, 1 and 2 turns, 23 off-ramp right, 14 keep right.
+- Current road follows the phone's language on unnamed roads ("ランプ", Japanese for "ramp").
+- Lane guidance on (`lane_guidance_showing` 1), 11-12 sets per route.
+- Junction angles empty; no exit number on the US-290 off-ramp to I-10 E, which has no
+  posted number, so this drive does not show whether Google sends exit numbers.
+- The logger of that time cut updates at 700 bytes and replaced non-ASCII text ("??????").
+
 First drive (v32, Google Maps, about 10 min): start, three left turns, a U-turn and the
 arrival all mapped and counted down correctly; distances arrive in display steps, so the
 bar moves in steps too.
