@@ -38,6 +38,14 @@ script
    label    "3. install - after the PC build (writes flash, then restart the MMI)"
 
 script
+   value    sys 1 0x0100 "/net/mmx/fs/sda0/mod/tt/gem/update.sh"
+   label    "update - car with an older release: replace the changed files (writes flash)"
+
+script
+   value    sys 1 0x0100 "/net/mmx/fs/sda0/mod/tt/gem/rollback.sh"
+   label    "rollback - undo the last update (writes flash, then restart the MMI)"
+
+script
    value    sys 1 0x0100 "/net/mmx/fs/sda0/mod/tt/gem/restore.sh"
    label    "restore - undo the install (writes flash, then restart the MMI)"
 

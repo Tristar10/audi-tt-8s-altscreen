@@ -3,7 +3,7 @@
 
     python3 make-release.py VERSION OUT_DIR \\
         --stock-jar mu1462-stock.jar --asm-dir dl_maven --jdk-bin "C:/Program Files/Java/jdk-17/bin" \\
-        --hook libaltscreen111-tt2.so --runtime cluster_runtime-tt6 --supervisor ../carplay/cluster_supervisor-v9.sh \\
+        --hook libaltscreen111-tt2.so --runtime cluster_runtime-tt6 --supervisor ../carplay/cluster_supervisor-v11.sh \\
         --sha-tool altscreen-sha256 [--test-jxe lsd.jxe --test-dio dio_manager] [--firmware us|eu]
 
 The zip holds only GPL code built by this project (CarPlay hook, renderer, supervisor,
@@ -60,8 +60,14 @@ FIRMWARE = {
 TESTED = {
     "NEW_LIB": "347a911454a48cc494851178d4298c29b71d8854fd3087ce6cb403e51c7885c5",   # hook TT build 2
     "NEW_RT": "54b1a576c09a3f62765c78f940002e64cfc9cdffcdfa149e261dcbca1b649471",    # renderer TT build 6 (handover; run60)
-    "NEW_SUP": "04787ee28e63d315919b7467263c4cdea55862aa3dac521381a7afbfab4d3c1d",   # supervisor v9 (no dmdt; run59/60)
-    "NEW_JAR": "4e1446f14ba9a2fe751d76f07ebb1bf92806d12ba3510f9b6616de43623397e2",   # tt-zoom v62 = v56 + diagnostics + route recorder + banner ETA (car-tested in v61) + phone distance text
+    "NEW_SUP": "d8e18c5c3418bcf41c682a1672634279e8bc3a5f7e93fdcdc4fcfa4d37a5bc18",   # supervisor v11 (v9 + menu choices kept + AltScreen map off/on live; run10)
+    "NEW_JAR": "af761521fd4df5180cb08cbf8dfae8b6a471089ff89998944d067ea5f8f2f296",   # tt-zoom v68 = v62 + settings page + exit numbers + Classic follow + Logan's Waze fix (run10)
+}
+# What v1.0.0 and v1.0.1 installed (the same files in both): the update step replaces these.
+PREVIOUS = {
+    "PREV_JAR": "4e1446f14ba9a2fe751d76f07ebb1bf92806d12ba3510f9b6616de43623397e2",   # tt-zoom v62
+    "PREV_SUP": "04787ee28e63d315919b7467263c4cdea55862aa3dac521381a7afbfab4d3c1d",   # supervisor v9
+    "PREV_KIT": "d4b38bcd7159046f1f37c41266a34f2679f3693eb8bf4780133254d116fc66f2",   # tt.sh of v1.0.0/v1.0.1
 }
 
 
@@ -101,6 +107,7 @@ def main():
     sub = dict(STOCK)
     sub.update(FIRMWARE[o.firmware])
     sub.update(TESTED)
+    sub.update(PREVIOUS)
     sub["VERSION"] = "v" + o.version
     checks = [(o.hook, "NEW_LIB"), (o.runtime, "NEW_RT"), (o.supervisor, "NEW_SUP"), (o.sha_tool, "SHA_TOOL")]
     for path, key in checks:
@@ -136,7 +143,7 @@ def main():
     # MIB2 Toolbox: green-menu screen (imported once via Customization -> GreenMenu) + one button script per action
     put(os.path.join(sd, "Custom", "GreenMenu", "tt-carplay.esd"), os.path.join(root, "Custom", "GreenMenu", "tt-carplay.esd"), sub)
     gem = open(os.path.join(sd, "mod", "tt", "gem.sh.template"), encoding="utf-8").read().replace("\r\n", "\n")
-    for action in ("check", "export", "install", "restore", "logs", "recoff", "recon"):
+    for action in ("check", "export", "install", "update", "rollback", "restore", "logs", "recoff", "recon"):
         with open(os.path.join(tt, "gem", action + ".sh"), "w", encoding="utf-8", newline="\n") as f:
             f.write(gem.replace("@@ACTION@@", action))
     for src, name in ((o.hook, "libaltscreen111.so"), (o.runtime, "cluster_runtime"),

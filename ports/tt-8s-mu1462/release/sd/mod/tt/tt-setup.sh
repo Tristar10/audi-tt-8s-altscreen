@@ -5,12 +5,16 @@
 # Based on aberbic/Audi-MHI2-Virtual-Cockpit-Altscreen-CarPlay-AndroidAuto (GPL-3.0).
 #
 # Run from M.I.B. (mod/custom.sh reads the action from mod/tt/action.txt) or
-# over SSH:  sh tt-setup.sh check|export|install|restore|logs
+# over SSH:  sh tt-setup.sh check|export|install|update|rollback|restore|logs
 #
 #   check    read-only: is this car supported, is the SD card complete
-#   export   copies lsd.jxe and dio_manager to mod/tt/export/ for the PC builder
+#   export   copies lsd.jxe and dio_manager to mod/tt/export/ for the PC builder (on a car with
+#            an older release installed: the stock dio_manager from the install backup)
 #   install  backs up, installs, verifies (flash write)
-#   restore  puts back every file the last install changed (flash write)
+#   update   car with an older release (v1.0.0 or later): replaces only the files that changed,
+#            keeps a checked backup of the old ones (flash write)
+#   rollback puts back the files the last update replaced (flash write)
+#   restore  puts back every file the install changed: stock again (flash write)
 #   logs     copies the logs to mod/tt/logs/ for a bug report
 #   recoff   route recorder off for good (one small file on flash); recon turns it back on
 # Never restarts the MMI; do that yourself afterwards (hold the MMI knob).
@@ -36,6 +40,10 @@ STOCK_DIO=@@STOCK_DIO@@
 STOCK_MMIPOD=@@STOCK_MMIPOD@@
 # What gets installed.
 NEW_DIO=@@NEW_DIO@@
+# The older releases' files that update replaces (v1.0.0 and v1.0.1 shipped the same jar and supervisor).
+PREV_JAR=@@PREV_JAR@@
+PREV_SUP=@@PREV_SUP@@
+PREV_KIT=@@PREV_KIT@@
 NEW_LIB=@@NEW_LIB@@
 NEW_RT=@@NEW_RT@@
 NEW_SUP=@@NEW_SUP@@
@@ -107,6 +115,22 @@ firmware(){
     is "$STOCK_IAP2" /mnt/app/armle/lib/dll/ipod-drvr-iap2.so && ok 'iAP2 driver is stock' || bad 'iAP2 driver differs (unsupported firmware)'
 }
 
+# The backup of the install that is on the car now: the one whose patched dio_manager is the
+# current one. Not by name: the head unit's clock starts at 1970 after every boot, so the date in
+# a backup's name says nothing (v1.0.0 looked only for "2*" names and found none). The flash copy
+# first, else the copy on the SD card. Update backups (no dio_manager line) never match.
+install_backup(){
+    found=
+    for d in "$BACKUPS"/* "$D"/backups/*; do
+        case "$d" in *.restored|*'*') continue;; esac
+        test -f "$d/manifest" || continue
+        while IFS='|' read -r name dest mode old new; do
+            test "$name" = dio_manager && is "$new" "$dest" && { test -z "$found" && found=$d; }
+        done < "$d/manifest"
+    done
+    echo "$found"
+}
+
 # ---- logs (read-only on flash) -----------------------------------------------------------
 if test "$action" = logs; then
     # some head units have no date command: then the folder name is empty and every save lands in
@@ -151,10 +175,21 @@ fi
 # ---- export (read-only on flash) ---------------------------------------------------------
 if test "$action" = export; then
     firmware
-    is "$STOCK_DIO" "$BIN" && ok 'dio_manager is stock' || bad 'dio_manager is not the stock file (already modified?)'
+    # the stock dio_manager: on the car, or (older release installed) from the install backup
+    dsrc=
+    if is "$STOCK_DIO" "$BIN"; then ok 'dio_manager is stock'; dsrc=$BIN
+    elif is "$NEW_DIO" "$BIN"; then
+        ib=$(install_backup)
+        if test -n "$ib" && is "$STOCK_DIO" "$ib/dio_manager.before"; then
+            ok "an older release is installed: stock dio_manager taken from its backup ($ib)"; dsrc=$ib/dio_manager.before
+        elif is "$STOCK_DIO" "$E/dio_manager"; then
+            ok 'an older release is installed: the stock dio_manager is already in mod/tt/export/'; dsrc=$E/dio_manager
+        else bad 'an older release is installed and no stock dio_manager was found in its backup (car or card)'; fi
+    else bad 'dio_manager is not the stock file (modified by something else)'; fi
     test "$fail" = 0 || { say 'Stopped: this car cannot be used to build the install files.'; exit 1; }
     mkdir -p "$E" || { say 'Cannot write to the SD card.'; exit 1; }
-    cp /ifs/lsd.jxe "$E/lsd.jxe" && cp "$BIN" "$E/dio_manager" || { say 'Copy to the SD card failed (full?).'; exit 1; }
+    cp /ifs/lsd.jxe "$E/lsd.jxe" || { say 'Copy to the SD card failed (full?).'; exit 1; }
+    test "$dsrc" = "$E/dio_manager" || cp "$dsrc" "$E/dio_manager" || { say 'Copy to the SD card failed (full?).'; exit 1; }
     is "$STOCK_JXE" "$E/lsd.jxe" && is "$STOCK_DIO" "$E/dio_manager" || { say 'The copies on the SD card are damaged - try another card.'; exit 1; }
     say 'Exported: mod/tt/export/lsd.jxe and dio_manager.'
     say 'Next: put the SD card in your computer and run the builder (see README).'
@@ -163,18 +198,8 @@ fi
 
 # ---- restore -----------------------------------------------------------------------------
 if test "$action" = restore; then
-    # The backup of the install that is on the car now: the one whose patched dio_manager is
-    # the current one. Not by name: the head unit's clock starts at 1970 after every boot, so
-    # the date in a backup's name says nothing (v1.0.0 looked only for "2*" names and
-    # found none). The flash copy first, else the copy on the SD card.
-    last=
-    for d in "$BACKUPS"/* "$D"/backups/*; do
-        case "$d" in *.restored|*'*') continue;; esac
-        test -f "$d/manifest" || continue
-        while IFS='|' read -r name dest mode old new; do
-            test "$name" = dio_manager && is "$new" "$dest" && { test -z "$last" && last=$d; }
-        done < "$d/manifest"
-    done
+    # (install_backup: see above)
+    last=$(install_backup)
     test -n "$last" || { say "No backup found for the install on this car (looked in $BACKUPS and mod/tt/backups) - nothing to restore."; ls -l "$BACKUPS" 2>/dev/null; exit 1; }
     backup=$last
     say "Restoring from $last"
@@ -199,21 +224,144 @@ if test "$action" = restore; then
                 || { say "Could not restore $dest"; exit 1; }
         fi
     done < /tmp/tt-ps.$$
+    # the saved menu choices (written by supervisor v10 and later) belong to this project too
+    rm -f /mnt/app/root/tt-choices /mnt/app/root/tt-choices.new
     rmdir "$SBIN/rgd_real" "$RGD" "$K" "${RT%/*}" 2>/dev/null || :
     mv "$last" "$last.restored"
     sd=$D/backups/${last##*/}
     test "$sd" != "$last" && test -d "$sd" && { mv "$sd" "$sd.restored" 2>/dev/null || :; }
+    # update backups belong to that install: retire them too (rollback must not apply them later)
+    for d in "$BACKUPS"/update-* "$D"/backups/update-*; do
+        case "$d" in *.restored|*'*') continue;; esac
+        test -d "$d" && { mv "$d" "$d.restored" 2>/dev/null || :; }
+    done
     say 'Restored and verified. Restart the MMI (hold the MMI knob) while parked.'
     exit 0
 fi
 
-case "$action" in check|install) ;; *) say "Unknown action '$action' (check, export, install, restore, logs, recoff, recon)."; exit 2;; esac
+case "$action" in check|install|update|rollback) ;; *) say "Unknown action '$action' (check, export, install, update, rollback, restore, logs, recoff, recon)."; exit 2;; esac
+
+# ---- update / rollback: a car with an older release ---------------------------------------------
+# update replaces only the files that changed since the older release (HMI jar, cockpit supervisor,
+# tt.sh toolkit). The install backup (stock files, used by restore) stays as it is; the replaced
+# files go into a separate update backup (folder update-..., on the car and on the SD card), which
+# rollback puts back. Files update does not know are never replaced: nothing changes then.
+UPDATE_FILES='tt-zoom.jar cluster_supervisor.sh tt.sh'
+# name -> target, new hash, source, older releases' hashes
+upd_info(){
+    case $1 in
+        tt-zoom.jar) u_dest=$JAR; u_new=$NEW_JAR; u_src=$B/tt-zoom.jar; u_prev=$PREV_JAR;;
+        cluster_supervisor.sh) u_dest=$SUP; u_new=$NEW_SUP; u_src=$P/cluster_supervisor.sh; u_prev=$PREV_SUP;;
+        tt.sh) u_dest=$K/tt.sh; u_new=$NEW_KIT; u_src=$P/tt.sh; u_prev=$PREV_KIT;;
+    esac
+}
+# $1: backup folder. Every replaced file has a checked .before copy.
+upd_backup_ok(){
+    test -f "$1/update" || { say "FAIL  $1 is not an update backup"; return 1; }
+    while IFS='|' read -r name dest mode old new; do
+        is "$old" "$1/$name.before" || { say "FAIL  $1/$name.before is missing or damaged"; return 1; }
+    done < "$1/manifest"
+}
+
+if test "$action" = update; then
+    firmware
+    is "$NEW_DIO" "$BIN" && ok 'an AltScreen release is installed (patched dio_manager)' \
+        || bad 'no AltScreen release is installed here (dio_manager is not ours): use install instead'
+    is "$NEW_LIB" "$LIB" && ok 'CarPlay hook is the released one' || bad "$LIB is not the released CarPlay hook"
+    is "$NEW_RT" "$RT" && ok 'cockpit renderer is the released one' || bad "$RT is not the released cockpit renderer"
+    ib=$(install_backup)
+    test -n "$ib" && ok "install backup found ($ib): restore keeps working" \
+        || bad 'the backup of the first install was not found (car or card): restore would not work, so nothing is updated'
+    todo=
+    for f in $UPDATE_FILES; do
+        upd_info "$f"
+        if is "$u_new" "$u_dest"; then ok "$f is already the new one"
+        elif is "$u_prev" "$u_dest"; then ok "$f: older release, will be replaced"; todo="$todo $f"
+        else bad "$u_dest is not from a release (changed by hand or a test build?) - restore it first"; fi
+        is "$u_new" "$u_src" || bad "${u_src#$D/} damaged or missing (jar: run export and the PC builder again)"
+    done
+    pidin ar > /tmp/tt-ps.$$ 2>/dev/null || :
+    grep -q 'dio_manager' /tmp/tt-ps.$$ && bad 'a phone is connected (dio_manager running): unplug it, wait 10 s, run again'
+    test "$fail" = 0 || { say 'Stopped: nothing was changed.'; exit 1; }
+    test -n "$todo" || { say "Already up to date ($VERSION). Nothing was changed."; exit 0; }
+
+    name=$(date +%Y%m%d-%H%M%S 2>/dev/null)
+    test -n "$name" || name=nodate
+    i=1
+    while test -e "$BACKUPS/update-$name-$i" || test -e "$BACKUPS/update-$name-$i.restored" \
+        || test -e "$D/backups/update-$name-$i" || test -e "$D/backups/update-$name-$i.restored"; do i=$((i + 1)); done
+    backup=$BACKUPS/update-$name-$i
+    sdb=$D/backups/${backup##*/}
+    mount -uw /mnt/app && rw_app=1 || { say 'Cannot make /mnt/app writable.'; exit 1; }
+    mkdir -p "$backup" && : > "$backup/manifest" && print -r -- "$VERSION" > "$backup/update" \
+        || { say "Cannot create the backup folder $backup - stopping, nothing was changed."; exit 1; }
+    undo_stage(){
+        say "FAIL  $1"
+        for f in $UPDATE_FILES; do upd_info "$f"; rm -f "$u_dest.tt-new"; done
+        rm -rf "$backup" "$sdb"
+        backup=
+        say 'Stopped before changing anything: the car is as it was.'
+        exit 1
+    }
+    for f in $todo; do
+        upd_info "$f"
+        old=$(h256 "$u_dest")
+        cp "$u_dest" "$backup/$f.before" && is "$old" "$backup/$f.before" || undo_stage "backup of $u_dest failed (flash full?)"
+        cp "$u_src" "$u_dest.tt-new" && chmod 755 "$u_dest.tt-new" && is "$u_new" "$u_dest.tt-new" || undo_stage "staging $u_dest failed (flash full?)"
+        print -r -- "$f|$u_dest|755|$old|$u_new" >> "$backup/manifest"
+    done
+    cp "$0" "$backup/tt-setup.sh" 2>/dev/null || :
+    upd_backup_ok "$backup" || undo_stage 'the update backup on the car is not complete'
+    mkdir -p "$D/backups" && cp -R "$backup" "$D/backups/" 2>/dev/null \
+        || undo_stage 'could not copy the update backup to the SD card (card full or write-protected?)'
+    is "$(h256 "$backup/manifest")" "$sdb/manifest" || undo_stage 'the update backup on the SD card does not match the one on the car'
+    upd_backup_ok "$sdb" || undo_stage 'the update backup on the SD card is not complete'
+    sync || :
+    ok "update backup: $(grep -c . "$backup/manifest") files, checked on the car ($backup) and on the SD card (mod/tt/backups/${backup##*/})"
+    while IFS='|' read -r name dest mode old new; do
+        mv "$dest.tt-new" "$dest" && is "$new" "$dest" || { say "Could not replace $dest - run rollback."; exit 1; }
+    done < "$backup/manifest"
+    say "Updated to $VERSION and verified:$todo"
+    say 'Restart the MMI (hold the MMI knob) while parked, then plug the iPhone in. Back to the older release: rollback.'
+    exit 0
+fi
+
+if test "$action" = rollback; then
+    # the newest update backup whose new files are the ones on the car now
+    last=
+    for d in "$BACKUPS"/update-* "$D"/backups/update-*; do
+        case "$d" in *.restored|*'*') continue;; esac
+        test -f "$d/manifest" && test -f "$d/update" || continue
+        m=1
+        while IFS='|' read -r name dest mode old new; do is "$new" "$dest" || m=0; done < "$d/manifest"
+        # the car's copy first (the loop sees it before the card's)
+        test "$m" = 1 && test -z "$last" && last=$d
+    done
+    test -n "$last" || { say 'No update backup matches the files on this car - nothing to roll back.'; exit 1; }
+    backup=$last
+    upd_backup_ok "$last" || { say 'Stopping, nothing changed.'; exit 1; }
+    say "Rolling back the update from $last"
+    mount -uw /mnt/app && rw_app=1 || { say 'Cannot make /mnt/app writable.'; exit 1; }
+    while IFS='|' read -r name dest mode old new; do
+        cp "$last/$name.before" "$dest.tt-restore" && chmod "$mode" "$dest.tt-restore" \
+            && is "$old" "$dest.tt-restore" && mv "$dest.tt-restore" "$dest" && is "$old" "$dest" \
+            || { say "Could not put back $dest"; exit 1; }
+    done < "$last/manifest"
+    # saved menu choices exist only from v1.0.2 on
+    rm -f /mnt/app/root/tt-choices /mnt/app/root/tt-choices.new
+    # retire it on the car and on the card, whichever copy was used
+    for d in "$BACKUPS/${last##*/}" "$D/backups/${last##*/}"; do
+        test -d "$d" && { mv "$d" "$d.restored" 2>/dev/null || :; }
+    done
+    say 'Rolled back and verified. Restart the MMI (hold the MMI knob) while parked.'
+    exit 0
+fi
 
 # ---- check / install -----------------------------------------------------------------------
 firmware
 cur=$(h256 "$BIN")
 if test "$cur" = "$STOCK_DIO"; then ok 'dio_manager is stock'
-elif test "$cur" = "$NEW_DIO"; then bad 'already installed (dio_manager is patched) - run restore first'
+elif test "$cur" = "$NEW_DIO"; then bad 'already installed (dio_manager is patched): use update for a newer release, or restore first'
 else bad 'dio_manager is modified by something else'; fi
 test -e "$LIB" && bad "another AltScreen install is present ($LIB)" || ok 'no other AltScreen install'
 is "$STOCK_MMIPOD" "$MMIPOD" && ok 'mm-ipod is stock' || bad 'mm-ipod is modified (another route-guidance mod?)'

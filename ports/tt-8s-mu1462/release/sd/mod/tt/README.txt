@@ -28,6 +28,16 @@ by itself.
               Keep mod/tt/backups/ and mod/tt/export/ on the card: with them everything can be
               put back by hand, even if restore fails.
  6. restore   Puts every changed file back, then restart the MMI.
+
+Already have v1.0.0 or v1.0.1 installed? Update instead of restore + install:
+ 1. export    Also works on an installed car: it takes the stock dio_manager from your
+              install backup (car or card).
+ 2. On your computer: the PC builder, as above.
+ 3. update    Unplug the phone first. Replaces only the files that changed (HMI jar, cockpit
+              supervisor, tt.sh), keeps a checked backup of the old ones on the car and the card
+              (mod/tt/backups/update-...), then restart the MMI. Your first install backup stays,
+              so restore still takes the car back to stock.
+    rollback  Puts back the older release's files from the last update, then restart the MMI.
     logs      Saves logs to mod/tt/logs/ for a bug report.
     recoff    Route recorder off for good (recon: on again).
 

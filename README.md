@@ -138,7 +138,15 @@ the EU zip (from v1.0.1; tested on one EU car); the MIB2 Toolbox on the head uni
    stops with nothing changed if either is incomplete (for example a full or write-protected card).
    **Before you restart, look for** `OK    backup: ...` and `Installed and verified.` Keep
    `mod/tt/backups/` and `mod/tt/export/` on the card: with them everything can be put back by
-   hand even if **restore** fails. Only **install** makes a backup; no other step does.
+   hand even if **restore** fails. Only **install** and **update** make a backup; no other step does.
+
+**Updating from v1.0.0 or v1.0.1** (from v1.0.2 on; no restore needed): copy the new zip to the card
+(keep `mod/tt/backups/` from your first install), import the GreenMenu screen again, then **export**,
+the PC builder, and **update** with the iPhone unplugged. Export takes the stock `dio_manager` from
+your install backup. Update replaces only the files that changed (HMI jar, cockpit supervisor,
+`tt.sh`), keeps a checked backup of the old ones (`mod/tt/backups/update-...`) and refuses to touch
+files that are not from a release. Then restart the MMI. **rollback** goes back to the older
+release; **restore** still takes the car back to stock.
 
 Every step's output appears on screen (Toolbox) and in `mod/tt/last-run.txt`. **restore** puts
 every changed file back. The installer refuses to change anything on other firmware, or on a car
