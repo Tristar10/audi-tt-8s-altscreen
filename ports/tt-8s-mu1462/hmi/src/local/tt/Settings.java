@@ -29,17 +29,25 @@ final class Settings {
     static final int RECORDER = 7;
     static final int COUNT = 8;
 
-    /** Per row: label, then its choices (choice index = value). */
+    /**
+     * Per row: label, then its choices (choice index = value). v67: shorter texts, because the
+     * v66 car test showed long labels cut off next to their value (user, 2026-12-24).
+     */
     private static final String[][] ROWS = {
-        {"Voice button", "Siri", "Audi voice control"},
-        {"iPhone turn card", "Off", "Near turns", "Always"},
+        {"Voice button", "Siri", "Audi"},
+        {"iPhone card", "Off", "Near turns", "Always"},
         {"Auto zoom", "On", "Off"},
-        {"Auto zoom strength", "1 (light)", "2", "3", "4", "5", "6 (strong)"},
-        {"Bottom strip", "Next turn", "Street name"},
+        {"Zoom strength", "1 light", "2", "3", "4", "5", "6 strong"},
+        {"Bottom strip", "Next turn", "Street"},
         {"Turn panel", "Always", "Near turns", "Off"},
-        {"CarPlay on the cockpit", "On", "Off"},
+        {"Cockpit map", "On", "Off"},
         {"Route recorder", "On", "Off"},
     };
+
+    /** v67: the row that opens our page, and the page's back row (texts after all row texts). */
+    private static final String[] PAGE = {"AltScreen settings", "Back"};
+    static int ENTRY_TEXT;
+    static int BACK_TEXT;
 
     /** All texts in one list (ScreenHook.text): ROWS flattened; FIRST[i] = index of row i's label. */
     static final String[] TEXTS;
@@ -50,13 +58,18 @@ final class Settings {
         for (int i = 0; i < COUNT; i++) {
             n += ROWS[i].length;
         }
-        TEXTS = new String[n];
+        TEXTS = new String[n + PAGE.length];
         int k = 0;
         for (int i = 0; i < COUNT; i++) {
             FIRST[i] = k;
             for (int j = 0; j < ROWS[i].length; j++) {
                 TEXTS[k++] = ROWS[i][j];
             }
+        }
+        ENTRY_TEXT = k;
+        BACK_TEXT = k + 1;
+        for (int j = 0; j < PAGE.length; j++) {
+            TEXTS[k++] = PAGE[j];
         }
     }
 

@@ -2,6 +2,7 @@ package local.tt;
 
 import java.util.List;
 
+import de.audi.atip.hmi.event.KeyEvent;
 import de.audi.atip.hmi.model.ChoiceModel;
 import de.esolutions.hmi.widgets.audi.base.widgets.AbstractWidgetController;
 import de.esolutions.hmi.widgets.audi.evo.widgets.ComboBoxController;
@@ -19,9 +20,17 @@ public class TtSettingRow extends MenuItemController {
     public int ttRow;
     /** Where the row was added (for the log). */
     public String where = "";
+    /** v67: the page this row belongs to. */
+    TtPage page;
 
     public TtSettingRow() {
         super();
+    }
+
+    /** v67: the Back button closes our page when the drop-down did not take it. */
+    public void keyPressed(KeyEvent e) {
+        super.keyPressed(e);
+        TtPageRow.backKey(page, e);
     }
 
     protected void afterConnected() {
