@@ -6,6 +6,11 @@ made (`/mnt/app/root/tt-backups/<name>/` on the car, `mod/tt/backups/<name>/` on
 
 ## 1. The green menu opens: restore
 
+**Installed with v1.0.0 on a head unit without a `date` command** (the install log shows
+`date: cannot execute`): that install wrote its backup straight into `/mnt/app/root/tt-backups/`
+instead of a sub-folder, and the restore of v1.0.0 and v1.0.1 cannot find it ("No backup found").
+Use the restore (or update) of v1.0.2 or later, which looks there too.
+
 Park, phone unplugged. In the green menu: Customization → **TTCarPlay** → **logs** (saves what is
 needed for a bug report), then **restore**. Restart the MMI (hold the knob). The output is in
 `mod/tt/last-run.txt` and should end with "Restored and verified".
