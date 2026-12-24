@@ -8,8 +8,9 @@ made (`/mnt/app/root/tt-backups/<name>/` on the car, `mod/tt/backups/<name>/` on
 
 **Installed with v1.0.0 on a head unit without a `date` command** (the install log shows
 `date: cannot execute`): that install wrote its backup straight into `/mnt/app/root/tt-backups/`
-instead of a sub-folder, and the restore of v1.0.0 and v1.0.1 cannot find it ("No backup found").
-Use the restore (or update) of v1.0.2 or later, which looks there too.
+instead of a sub-folder. The v1.0.0 restore cannot find it. The v1.0.1 restore finds the copy on
+the SD card (`mod/tt/backups/`); v1.0.2 and later also find the one on the car, for when the card
+copy is gone.
 
 Park, phone unplugged. In the green menu: Customization → **TTCarPlay** → **logs** (saves what is
 needed for a bug report), then **restore**. Restart the MMI. The output is in

@@ -1,6 +1,7 @@
 TT cockpit CarPlay @@VERSION@@ - Apple/Google Maps on the Audi TT 8S Virtual Cockpit
 Head unit @@FW_NAME@@ only. Free software (GPL-3.0); if you paid for
 this, you were scammed. Full guide: https://github.com/Tristar10/audi-tt-8s-altscreen
+Use at your own risk: it changes system files on the head unit, and there is no warranty.
 
 You need: the M.I.B. (More Incredible Bash) SD card, a computer with Python 3.8+ and
 Java 11+, a parked car with the engine running or a charger on the battery.

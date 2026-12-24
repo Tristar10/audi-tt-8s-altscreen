@@ -11,7 +11,8 @@ of the work.
 > **Tested on two cars: a US TT (MU1462) and an EU TT (MU1339), both installed with the MIB2
 > Toolbox.** It modifies system files on the head unit and can stop CarPlay working. Do not install
 > it on any other firmware, and **do not install it with M.I.B.** (see [Installing](#installing)).
-> You need the MIB2 Toolbox, a parked car and stable power.
+> You need the MIB2 Toolbox, a parked car and stable power. **Use at your own risk**: there is no
+> warranty (GPL-3.0).
 
 ## Made for the TT
 
