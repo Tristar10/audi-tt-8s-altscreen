@@ -15,7 +15,12 @@ import de.esolutions.hmi.widgets.audi.evo.widgets.menu.MenuItemIndex;
  * is a visibility swap in the same menu: open() hides the stock rows and our entry row and shows
  * our back row and setting rows; close() undoes it. No new screen and no state-machine event, so
  * the stock menu keeps working if anything here fails (every step is caught; a failed open closes
- * again). The page starts closed every time the menu is shown again (TtPageRow.afterConnected).
+ * again).
+ *
+ * v68 (car test of v67): after leaving for another screen (voice button) and coming back, the
+ * stock menu showed its own rows again while our page was open, so both were mixed. check() now
+ * re-hides any stock row that became visible while the page is open; our rows call it when they
+ * are connected again and whenever one of them gets the focus. The page stays open until Back.
  */
 final class TtPage {
     final MenuController menu;
@@ -26,6 +31,7 @@ final class TtPage {
     boolean open;
     /** Stock rows we hid on open (only those that were visible), shown again on close. */
     private Vector hidden = new Vector();
+    private boolean checking;
 
     TtPage(MenuController menu, String where) {
         this.menu = menu;
@@ -77,6 +83,46 @@ final class TtPage {
         }
     }
 
+    /** While open: hide stock rows the stock code made visible again (see class comment). */
+    void check() {
+        if (!open || checking) {
+            return;
+        }
+        checking = true;
+        try {
+            int n = 0;
+            List kids = menu.getChildren();
+            for (int i = 0; kids != null && i < kids.size(); i++) {
+                Object k = kids.get(i);
+                if (!(k instanceof AbstractWidget) || ours(k)) {
+                    continue;
+                }
+                AbstractWidget w = (AbstractWidget) k;
+                if (menu.isMenuItem(w) && w.isVisible()) {
+                    w.setVisible(false);
+                    if (!wasHidden(w)) {
+                        hidden.addElement(w);
+                    }
+                    n++;
+                }
+            }
+            boolean fix = n > 0 || (entry != null && entry.isVisible()) || (back != null && !back.isVisible());
+            if (fix) {
+                show(entry, false);
+                show(back, true);
+                for (int i = 0; i < rows.length; i++) {
+                    show(rows[i], true);
+                }
+                relayout();
+                note(new StringBuffer("page restored in ").append(where).append(" (").append(n).append(" stock rows were back)").toString());
+            }
+        } catch (Throwable t) {
+            note(new StringBuffer("check failed in ").append(where).append(": ").append(String.valueOf(t)).toString());
+        } finally {
+            checking = false;
+        }
+    }
+
     void close() {
         boolean was = open;
         open = false;
@@ -98,6 +144,16 @@ final class TtPage {
         } catch (Throwable t) {
             note(new StringBuffer("close failed in ").append(where).append(": ").append(String.valueOf(t)).toString());
         }
+    }
+
+    /** (Vector.contains avoided: only calls the car's class library is known to have.) */
+    private boolean wasHidden(Object w) {
+        for (int i = 0; i < hidden.size(); i++) {
+            if (hidden.elementAt(i) == w) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void show(AbstractWidget w, boolean on) {

@@ -32,6 +32,7 @@ final class Settings {
     /**
      * Per row: label, then its choices (choice index = value). v67: shorter texts, because the
      * v66 car test showed long labels cut off next to their value (user, 2026-12-24).
+     * v68: "AltScreen map" (the CarPlay map on the cockpit; "Cockpit map" read like the Audi map).
      */
     private static final String[][] ROWS = {
         {"Voice button", "Siri", "Audi"},
@@ -40,7 +41,7 @@ final class Settings {
         {"Zoom strength", "1 light", "2", "3", "4", "5", "6 strong"},
         {"Bottom strip", "Next turn", "Street"},
         {"Turn panel", "Always", "Near turns", "Off"},
-        {"Cockpit map", "On", "Off"},
+        {"AltScreen map", "On", "Off"},
         {"Route recorder", "On", "Off"},
     };
 

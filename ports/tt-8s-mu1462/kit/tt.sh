@@ -73,6 +73,8 @@ V65=3a8b443993940fe9bed2b2f40f041a5ab6908ac44b21ab94bf25a28ae39d39fa
 V66=9ead7a3549202906a94beb0e22d33494a09e1901d78ed47b95da9d5eacb1363e
 # v67: v66 + the settings on their own page ("AltScreen settings" row), shorter labels.
 V67=77184a76457c059e9a8e0af5f058b7ad48d4768c03588285292999f0623fe5d8
+# v68: v67 + our page stays together after another screen, row "AltScreen map". Goes with supervisor v11.
+V68=af761521fd4df5180cb08cbf8dfae8b6a471089ff89998944d067ea5f8f2f296
 SUP=/mnt/app/root/mu1438-cluster/cluster_supervisor.sh
 SUP_V2=9175a6deaff6acf2c4f35b61b245476ba8827e7f4b74977b48cdafc2c7c6f57c
 SUP_V3=4c37a375954a387e4938fbabcad868bb2fcc4207a97bcbe599421974e75f06bd
@@ -93,6 +95,8 @@ RT_TT6=54b1a576c09a3f62765c78f940002e64cfc9cdffcdfa149e261dcbca1b649471
 SUP_V9=04787ee28e63d315919b7467263c4cdea55862aa3dac521381a7afbfab4d3c1d
 # v10: v9 + copies the menu choices (/tmp/tt-choices) to /mnt/app/root/tt-choices when they change
 SUP_V10=0a4b24da7451a2876431a859c509ed3f9ab2ffa9be353c0cdfe5430e2cf9c3cd
+# v11: v10 + AltScreen map off/on without a replug
+SUP_V11=d8e18c5c3418bcf41c682a1672634279e8bc3a5f7e93fdcdc4fcfa4d37a5bc18
 HOOK=/mnt/app/root/lib-target/libaltscreen111.so
 # CarPlay hook builds: shipped, h320 safe-area preset (what the TT runs), and their fix1 versions
 HOOK_STOCK=9a8c01ec8323d5de7695e212ff6168b0bb7df99d8554c9971f5449c5a21d6256
@@ -122,20 +126,20 @@ ro(){ sync; mount -ur /mnt/app 2>/dev/null; }
 which_jar(){
     h=$("$T" "$JAR" 2>/dev/null)
     case "$h" in
-        $V12) echo v12;; $V14) echo v14;; $V15) echo v15;; $V16) echo v16;; $V17) echo v17;; $V18) echo v18;; $V19) echo v19;; $V20) echo v20;; $V21) echo v21;; $V22) echo v22;; $V23) echo v23;; $V24) echo v24;; $V25) echo v25;; $V26) echo v26;; $V27) echo v27;; $V28) echo v28;; $V29) echo v29;; $V30) echo v30;; $V31) echo v31;; $V32) echo v32;; $V33) echo v33;; $V34) echo v34;; $V35) echo v35;; $V36) echo v36;; $V37) echo v37;; $V38) echo v38;; $V39) echo v39;; $V40) echo v40;; $V41) echo v41;; $V42) echo v42;; $V43) echo v43;; $V44) echo v44;; $V45) echo v45;; $V46) echo v46;; $V47) echo v47;; $V48) echo v48;; $V49) echo v49;; $V50) echo v50;; $V51) echo v51;; $V52) echo v52;; $V53) echo v53;; $V54) echo v54;; $V55) echo v55;; $V56) echo v56;; $V57) echo v57;; $V58) echo v58;; $V59) echo v59;; $V60) echo v60;; $V61) echo v61;; $V62) echo v62;; $V63) echo v63;; $V64) echo v64;; $V65) echo v65;; $V66) echo v66;; $V67) echo v67;; "") echo none;; *) echo "unknown ($h)";;
+        $V12) echo v12;; $V14) echo v14;; $V15) echo v15;; $V16) echo v16;; $V17) echo v17;; $V18) echo v18;; $V19) echo v19;; $V20) echo v20;; $V21) echo v21;; $V22) echo v22;; $V23) echo v23;; $V24) echo v24;; $V25) echo v25;; $V26) echo v26;; $V27) echo v27;; $V28) echo v28;; $V29) echo v29;; $V30) echo v30;; $V31) echo v31;; $V32) echo v32;; $V33) echo v33;; $V34) echo v34;; $V35) echo v35;; $V36) echo v36;; $V37) echo v37;; $V38) echo v38;; $V39) echo v39;; $V40) echo v40;; $V41) echo v41;; $V42) echo v42;; $V43) echo v43;; $V44) echo v44;; $V45) echo v45;; $V46) echo v46;; $V47) echo v47;; $V48) echo v48;; $V49) echo v49;; $V50) echo v50;; $V51) echo v51;; $V52) echo v52;; $V53) echo v53;; $V54) echo v54;; $V55) echo v55;; $V56) echo v56;; $V57) echo v57;; $V58) echo v58;; $V59) echo v59;; $V60) echo v60;; $V61) echo v61;; $V62) echo v62;; $V63) echo v63;; $V64) echo v64;; $V65) echo v65;; $V66) echo v66;; $V67) echo v67;; $V68) echo v68;; "") echo none;; *) echo "unknown ($h)";;
     esac
 }
 
 case "${1:-help}" in
 setup)
     # Run from /tmp after copying the kit there. Safe to run again for a kit update.
-    test -f /tmp/tt-zoom-v67.jar || { say 'Copy the kit files to /tmp first.'; exit 1; }
+    test -f /tmp/tt-zoom-v68.jar || { say 'Copy the kit files to /tmp first.'; exit 1; }
     rw
     mkdir -p "$K/logs"
-    for f in altscreen-sha256 tt-zoom-v67.jar cluster_supervisor-v10.sh exit-replay.txt stock-replay.txt catalogue.txt komo-test.txt panel-test.txt kdk-test.txt fit-test.txt win-test.txt new-test.txt map-test.txt place-test.txt; do
+    for f in altscreen-sha256 tt-zoom-v68.jar cluster_supervisor-v11.sh exit-replay.txt stock-replay.txt catalogue.txt komo-test.txt panel-test.txt kdk-test.txt fit-test.txt win-test.txt new-test.txt map-test.txt place-test.txt; do
         cp "/tmp/$f" "$K/$f" || { say "missing /tmp/$f"; ro; exit 1; }
     done
-    for f in tt-zoom-v12.jar tt-zoom-v14.jar tt-zoom-v15.jar tt-zoom-v16.jar tt-zoom-v17.jar tt-zoom-v18.jar tt-zoom-v19.jar tt-zoom-v20.jar tt-zoom-v21.jar tt-zoom-v22.jar tt-zoom-v23.jar tt-zoom-v24.jar tt-zoom-v25.jar tt-zoom-v26.jar tt-zoom-v27.jar tt-zoom-v28.jar tt-zoom-v29.jar tt-zoom-v30.jar tt-zoom-v31.jar tt-zoom-v32.jar tt-zoom-v33.jar tt-zoom-v34.jar tt-zoom-v35.jar tt-zoom-v36.jar tt-zoom-v37.jar tt-zoom-v42.jar tt-zoom-v43.jar tt-zoom-v44.jar tt-zoom-v50.jar tt-zoom-v51.jar tt-zoom-v52.jar tt-zoom-v53.jar tt-zoom-v54.jar tt-zoom-v55.jar tt-zoom-v56.jar tt-zoom-v57.jar tt-zoom-v58.jar tt-zoom-v59.jar tt-zoom-v60.jar tt-zoom-v61.jar tt-zoom-v62.jar tt-zoom-v63.jar tt-zoom-v64.jar tt-zoom-v65.jar tt-zoom-v66.jar reroute-replay.txt libaltscreen111-tt1.so libaltscreen111-tt2.so cluster_supervisor-v6.sh cluster_supervisor-v7.sh cluster_supervisor-v8.sh cluster_runtime-tt cluster_supervisor-v9.sh cluster_runtime-tt2 cluster_runtime-tt3 cluster_runtime-tt4 cluster_runtime-tt5 cluster_runtime-tt6; do
+    for f in tt-zoom-v12.jar tt-zoom-v14.jar tt-zoom-v15.jar tt-zoom-v16.jar tt-zoom-v17.jar tt-zoom-v18.jar tt-zoom-v19.jar tt-zoom-v20.jar tt-zoom-v21.jar tt-zoom-v22.jar tt-zoom-v23.jar tt-zoom-v24.jar tt-zoom-v25.jar tt-zoom-v26.jar tt-zoom-v27.jar tt-zoom-v28.jar tt-zoom-v29.jar tt-zoom-v30.jar tt-zoom-v31.jar tt-zoom-v32.jar tt-zoom-v33.jar tt-zoom-v34.jar tt-zoom-v35.jar tt-zoom-v36.jar tt-zoom-v37.jar tt-zoom-v42.jar tt-zoom-v43.jar tt-zoom-v44.jar tt-zoom-v50.jar tt-zoom-v51.jar tt-zoom-v52.jar tt-zoom-v53.jar tt-zoom-v54.jar tt-zoom-v55.jar tt-zoom-v56.jar tt-zoom-v57.jar tt-zoom-v58.jar tt-zoom-v59.jar tt-zoom-v60.jar tt-zoom-v61.jar tt-zoom-v62.jar tt-zoom-v63.jar tt-zoom-v64.jar tt-zoom-v65.jar tt-zoom-v66.jar tt-zoom-v67.jar cluster_supervisor-v10.sh reroute-replay.txt libaltscreen111-tt1.so libaltscreen111-tt2.so cluster_supervisor-v6.sh cluster_supervisor-v7.sh cluster_supervisor-v8.sh cluster_runtime-tt cluster_supervisor-v9.sh cluster_runtime-tt2 cluster_runtime-tt3 cluster_runtime-tt4 cluster_runtime-tt5 cluster_runtime-tt6; do
         test -f "/tmp/$f" && cp "/tmp/$f" "$K/$f"
     done
     # Optional panel background picture (made with scripts/mkbg.py; kept on the car, not in git).
@@ -145,15 +149,15 @@ setup)
     cp /tmp/tt.sh /mnt/app/root/tt.sh
     chmod 755 "$T" /mnt/app/root/tt.sh
     ok=1
-    "$T" $V67 "$K/tt-zoom-v67.jar" || ok=0
-    "$T" $SUP_V10 "$K/cluster_supervisor-v10.sh" || ok=0
+    "$T" $V68 "$K/tt-zoom-v68.jar" || ok=0
+    "$T" $SUP_V11 "$K/cluster_supervisor-v11.sh" || ok=0
     ro
     if test $ok = 1; then say 'Kit installed. From now on just type:  sh tt.sh help'
     else say 'A kit file is damaged - copy the kit again and rerun setup.'; exit 1; fi
     ;;
 use)
     v=${2:-}
-    case "$v" in v12) h=$V12;; v14) h=$V14;; v15) h=$V15;; v16) h=$V16;; v17) h=$V17;; v18) h=$V18;; v19) h=$V19;; v20) h=$V20;; v21) h=$V21;; v22) h=$V22;; v23) h=$V23;; v24) h=$V24;; v25) h=$V25;; v26) h=$V26;; v27) h=$V27;; v28) h=$V28;; v29) h=$V29;; v30) h=$V30;; v31) h=$V31;; v32) h=$V32;; v33) h=$V33;; v34) h=$V34;; v35) h=$V35;; v36) h=$V36;; v37) h=$V37;; v38) h=$V38;; v39) h=$V39;; v40) h=$V40;; v41) h=$V41;; v42) h=$V42;; v43) h=$V43;; v44) h=$V44;; v45) h=$V45;; v46) h=$V46;; v47) h=$V47;; v48) h=$V48;; v49) h=$V49;; v50) h=$V50;; v51) h=$V51;; v52) h=$V52;; v53) h=$V53;; v54) h=$V54;; v55) h=$V55;; v56) h=$V56;; v57) h=$V57;; v58) h=$V58;; v59) h=$V59;; v60) h=$V60;; v61) h=$V61;; v62) h=$V62;; v63) h=$V63;; v64) h=$V64;; v65) h=$V65;; v66) h=$V66;; v67) h=$V67;; *) say 'Usage: sh tt.sh use v67   (or v66 ... v12)'; exit 2;; esac
+    case "$v" in v12) h=$V12;; v14) h=$V14;; v15) h=$V15;; v16) h=$V16;; v17) h=$V17;; v18) h=$V18;; v19) h=$V19;; v20) h=$V20;; v21) h=$V21;; v22) h=$V22;; v23) h=$V23;; v24) h=$V24;; v25) h=$V25;; v26) h=$V26;; v27) h=$V27;; v28) h=$V28;; v29) h=$V29;; v30) h=$V30;; v31) h=$V31;; v32) h=$V32;; v33) h=$V33;; v34) h=$V34;; v35) h=$V35;; v36) h=$V36;; v37) h=$V37;; v38) h=$V38;; v39) h=$V39;; v40) h=$V40;; v41) h=$V41;; v42) h=$V42;; v43) h=$V43;; v44) h=$V44;; v45) h=$V45;; v46) h=$V46;; v47) h=$V47;; v48) h=$V48;; v49) h=$V49;; v50) h=$V50;; v51) h=$V51;; v52) h=$V52;; v53) h=$V53;; v54) h=$V54;; v55) h=$V55;; v56) h=$V56;; v57) h=$V57;; v58) h=$V58;; v59) h=$V59;; v60) h=$V60;; v61) h=$V61;; v62) h=$V62;; v63) h=$V63;; v64) h=$V64;; v65) h=$V65;; v66) h=$V66;; v67) h=$V67;; v68) h=$V68;; *) say 'Usage: sh tt.sh use v68   (or v67 ... v12)'; exit 2;; esac
     test -f "$K/tt-zoom-$v.jar" || { say "$v is not in the kit on the car."; exit 1; }
     "$T" $h "$K/tt-zoom-$v.jar" || { say "Stored $v jar is damaged."; exit 1; }
     rw
@@ -162,25 +166,25 @@ use)
     ro
     test $r = 0 && say "Installed $v. Now restart the MMI." || say 'Copy failed - nothing changed.'
     ;;
-v66|v67)
-    # v1.0.2 candidate: jar v67 + supervisor v10 (two files on flash; 'v66' installs the same, v67).
-    # The jar and supervisor from before the first 'v66'/'v67' are kept in the kit folder, so 'sh tt.sh v66 undo' puts them back
+v66|v67|v68)
+    # v1.0.2 candidate: jar v68 + supervisor v11 (two files on flash; 'v66'/'v67' install the same).
+    # The jar and supervisor from before the first 'v66'/'v67'/'v68' are kept in the kit folder, so 'sh tt.sh v66 undo' puts them back
     # exactly (for example the telemetry jar). Needs an MMI restart and a replug.
     jh=$("$T" "$JAR" 2>/dev/null); sh=$("$T" "$SUP" 2>/dev/null)
     case "${2:-}" in
         "")
-            test "$jh" = "$V67" && test "$sh" = "$SUP_V10" && { say 'Already in place.'; exit 0; }
-            case "$sh" in $SUP_V9|$SUP_V10) ;; *) say "Unknown supervisor on the car ($sh) - nothing changed."; exit 1;; esac
-            "$T" $V67 "$K/tt-zoom-v67.jar" || { say 'tt-zoom-v67.jar missing or damaged - copy the kit and run setup.'; exit 1; }
-            "$T" $SUP_V10 "$K/cluster_supervisor-v10.sh" || { say 'cluster_supervisor-v10.sh missing or damaged - copy the kit and run setup.'; exit 1; }
+            test "$jh" = "$V68" && test "$sh" = "$SUP_V11" && { say 'Already in place.'; exit 0; }
+            case "$sh" in $SUP_V9|$SUP_V10|$SUP_V11) ;; *) say "Unknown supervisor on the car ($sh) - nothing changed."; exit 1;; esac
+            "$T" $V68 "$K/tt-zoom-v68.jar" || { say 'tt-zoom-v68.jar missing or damaged - copy the kit and run setup.'; exit 1; }
+            "$T" $SUP_V11 "$K/cluster_supervisor-v11.sh" || { say 'cluster_supervisor-v11.sh missing or damaged - copy the kit and run setup.'; exit 1; }
             rw
-            test "$jh" != "$V66" -a "$jh" != "$V67" -a ! -f "$K/tt-zoom.before-v66.jar" && { cp "$JAR" "$K/tt-zoom.before-v66.jar" || { ro; say 'Could not keep the current jar - nothing changed.'; exit 1; }; }
-            test "$sh" != "$SUP_V10" -a ! -f "$K/cluster_supervisor.sh.before-v66" && { cp "$SUP" "$K/cluster_supervisor.sh.before-v66" || { ro; say 'Could not keep the current supervisor - nothing changed.'; exit 1; }; }
-            cp "$K/cluster_supervisor-v10.sh" "$SUP.new" && chmod 755 "$SUP.new" && mv "$SUP.new" "$SUP"
-            cp "$K/tt-zoom-v67.jar" "$JAR.new" && chmod 755 "$JAR.new" && mv "$JAR.new" "$JAR"
-            "$T" $V67 "$JAR" && "$T" $SUP_V10 "$SUP" && r=0 || r=1
+            test "$jh" != "$V66" -a "$jh" != "$V67" -a "$jh" != "$V68" -a ! -f "$K/tt-zoom.before-v66.jar" && { cp "$JAR" "$K/tt-zoom.before-v66.jar" || { ro; say 'Could not keep the current jar - nothing changed.'; exit 1; }; }
+            test "$sh" != "$SUP_V10" -a "$sh" != "$SUP_V11" -a ! -f "$K/cluster_supervisor.sh.before-v66" && { cp "$SUP" "$K/cluster_supervisor.sh.before-v66" || { ro; say 'Could not keep the current supervisor - nothing changed.'; exit 1; }; }
+            cp "$K/cluster_supervisor-v11.sh" "$SUP.new" && chmod 755 "$SUP.new" && mv "$SUP.new" "$SUP"
+            cp "$K/tt-zoom-v68.jar" "$JAR.new" && chmod 755 "$JAR.new" && mv "$JAR.new" "$JAR"
+            "$T" $V68 "$JAR" && "$T" $SUP_V11 "$SUP" && r=0 || r=1
             ro
-            test $r = 0 && say 'v67 installed. Restart the MMI (hold the knob), then unplug the iPhone, wait 10 s, plug it back in. Back: sh tt.sh v67 undo' || say 'Copy failed - check with: sh tt.sh report'
+            test $r = 0 && say 'v68 installed. Restart the MMI (hold the knob), then unplug the iPhone, wait 10 s, plug it back in. Back: sh tt.sh v68 undo' || say 'Copy failed - check with: sh tt.sh report'
             ;;
         undo)
             test -f "$K/tt-zoom.before-v66.jar" -o -f "$K/cluster_supervisor.sh.before-v66" -o -f "$K/tt.sh.before-v66" || { say 'Nothing to undo.'; exit 1; }
@@ -196,9 +200,9 @@ v66|v67)
                 cp "$K/tt.sh.before-v66" /mnt/app/root/tt.sh.new && chmod 755 /mnt/app/root/tt.sh.new && mv /mnt/app/root/tt.sh.new /mnt/app/root/tt.sh && rm -f "$K/tt.sh.before-v66"
             fi
             ro
-            say 'The jar, supervisor and tt.sh from before v66/v67 are back. Restart the MMI (hold the knob), then replug the iPhone.'
+            say 'The jar, supervisor and tt.sh from before v66-v68 are back. Restart the MMI (hold the knob), then replug the iPhone.'
             ;;
-        *) say 'Usage: sh tt.sh v67   |   sh tt.sh v67 undo'; exit 2;;
+        *) say 'Usage: sh tt.sh v68   |   sh tt.sh v68 undo'; exit 2;;
     esac
     ;;
 remove)
@@ -540,13 +544,12 @@ banner)
     esac
     ;;
 cockpit)
-    # v65: CarPlay map on the cockpit (same switch as the menu row "CarPlay on the cockpit"). RAM only.
-    #   off  the supervisor stops the renderer within about a second; the cockpit should fall back to
-    #        the stock navigation map (not yet confirmed on the car)
-    #   on   back on from the next CarPlay connection (unplug and replug the iPhone)
+    # v65: CarPlay map on the cockpit (same switch as the menu row "AltScreen map"). RAM only.
+    #   off  the supervisor stops the renderer within about a second; the Audi map shows
+    #   on   supervisor v11: back within about a second; older supervisors: from the next replug
     case "${2:-}" in
-        off) touch /tmp/mu1438-cluster-disable; say 'CarPlay on the cockpit off (stock map) until you switch it on or restart the MMI.';;
-        on) rm -f /tmp/mu1438-cluster-disable; say 'CarPlay on the cockpit on: unplug and replug the iPhone.';;
+        off) touch /tmp/mu1438-cluster-disable; say 'AltScreen map off (Audi map) until you switch it on or restart the MMI.';;
+        on) rm -f /tmp/mu1438-cluster-disable; test "$("$T" "$SUP" 2>/dev/null)" = "$SUP_V11" && say 'AltScreen map on: back on the map view in about a second.' || say 'AltScreen map on: unplug and replug the iPhone (supervisor older than v11).';;
         *) say "Usage: sh tt.sh cockpit on | off   (now: $(test -e /tmp/mu1438-cluster-disable && echo off || echo on))"; exit 2;;
     esac
     ;;
@@ -870,11 +873,11 @@ panel)
     esac
     ;;
 report)
-    say "== jar: $(which_jar)    (v67 is the current one)"
+    say "== jar: $(which_jar)    (v68 is the current one)"
     say "== layers: map 10 = $(ctxlist 10)  map+banner 89 = $(ctxlist 89)  (v37 with CarPlay: 16 60 / 20 16 60)"
     grep "layers:" /tmp/tt-rgd.log 2>/dev/null | tail -3
     h=$("$T" "$HOOK" 2>/dev/null); case "$h" in $HOOK_STOCK) say '== CarPlay hook: original';; $HOOK_H320) say '== CarPlay hook: original (h320 preset)';; $FIX_STOCK|$FIX_H320) say '== CarPlay hook: fix1 (old byte patch - replace with: sh tt.sh hookfix)';; $HOOK_TT1) say '== CarPlay hook: TT build 1 (from source: no port leak, always falls back to plain CarPlay)';; $HOOK_TT2) say "== CarPlay hook: TT build 2 (build 1 + look tests: mm $(cat /tmp/tt-hook-mm 2>/dev/null || echo 320 120), safe $(cat /tmp/tt-hook-safe 2>/dev/null || echo 520 110 400 320))";; *) say "== CarPlay hook: unknown ($h)";; esac
-    h=$("$T" "$SUP" 2>/dev/null); case "$h" in $SUP_V2) say '== supervisor: v2 (switches the display to 901)';; $SUP_V3) say '== supervisor: v3 (no display switch: no CarPlay map in the map views - replace it)';; $SUP_V4) say '== supervisor: v4 (4 s start delay: slow map - replace with v5)';; $SUP_V5) say "== supervisor: v5 (renderer only on the map view)";; $SUP_V6) say '== supervisor: v6 (test switch version - replace with v7)';; $SUP_V7) say '== supervisor: v7 (renderer runs all session, no display switching)';; $SUP_V8) say '== supervisor: v8 (handover stage 1: pause/resume, no dmdt)';; $SUP_V9) say '== supervisor: v9 (handover stage 1b: 0.1 s polling, test switches)';; $SUP_V10) say '== supervisor: v10 (v9 + keeps the menu choices)';; *) say "== supervisor: unknown ($h)";; esac
+    h=$("$T" "$SUP" 2>/dev/null); case "$h" in $SUP_V2) say '== supervisor: v2 (switches the display to 901)';; $SUP_V3) say '== supervisor: v3 (no display switch: no CarPlay map in the map views - replace it)';; $SUP_V4) say '== supervisor: v4 (4 s start delay: slow map - replace with v5)';; $SUP_V5) say "== supervisor: v5 (renderer only on the map view)";; $SUP_V6) say '== supervisor: v6 (test switch version - replace with v7)';; $SUP_V7) say '== supervisor: v7 (renderer runs all session, no display switching)';; $SUP_V8) say '== supervisor: v8 (handover stage 1: pause/resume, no dmdt)';; $SUP_V9) say '== supervisor: v9 (handover stage 1b: 0.1 s polling, test switches)';; $SUP_V10) say '== supervisor: v10 (v9 + keeps the menu choices)';; $SUP_V11) say '== supervisor: v11 (v10 + AltScreen map off/on without a replug)';; *) say "== supervisor: unknown ($h)";; esac
     h=$("$T" "$RT" 2>/dev/null); case "$h" in $RT_STAGE1) say '== renderer: stage 1 (no Sport shift)';; $RT_SPORT) say '== renderer: Sport shift build (killed per tab)';; $RT_TT) say '== renderer: TT build (pause/resume, handover stage 1)';; $RT_TT2) say "== renderer: TT build 2 (pause modes, timestamps; mode $(cat /tmp/mu1438-pause-mode 2>/dev/null || echo close))";; $RT_TT6) say '== renderer: TT build 6 (shows on any car screen, Sport crop every frame)';; $RT_TT5) say '== renderer: TT build 5 (toggle-aware hide/show, self watch)';; $RT_TT4) say "== renderer: TT build 4 (hide, self watch, visibility checks; show delay $(cat /tmp/mu1438-show-delay 2>/dev/null || echo 0) ms)";; $RT_TT3) say "== renderer: TT build 3 (hide by default, watches the screen itself; mode $(cat /tmp/mu1438-pause-mode 2>/dev/null || echo hide))";; *) say "== renderer: unknown ($h)";; esac
     tail -3 /tmp/mu1462-supervisor.log 2>/dev/null
     test -f "$K/panel-bg.a8" && say '== panel background: installed' || say '== panel background: none'
@@ -1013,8 +1016,8 @@ save)
     ;;
 *)
     say 'sh tt.sh report              what is installed and what it is doing (paste this)'
-    say 'sh tt.sh v67 [undo]          v1.0.2 candidate: jar v67 + supervisor v10 (flash), keeps what was there'
-    say 'sh tt.sh use v67             switch version (v67 ... v12), then restart the MMI'
+    say 'sh tt.sh v68 [undo]          v1.0.2 candidate: jar v68 + supervisor v11 (flash), keeps what was there'
+    say 'sh tt.sh use v68             switch version (v68 ... v12), then restart the MMI'
     say 'sh tt.sh voice siri|audi     voice button short press: Siri (default, CarPlay connected) or Audi voice control'
     say 'sh tt.sh play map|new|fit|win|kdk|panel|komo|stock  parked tests'
     say 'sh tt.sh play arrows | stop  arrow catalogue / stop playback'

@@ -29,9 +29,16 @@ public class TtPageRow extends MenuItemController implements IWidgetKeyHandler {
 
     protected void afterConnected() {
         super.afterConnected();
-        // A menu shown again starts on the stock rows.
-        if (kind == ENTRY && page != null && page.open) {
-            page.close();
+        // v68: shown again (for example after the voice screen): keep our page as it was.
+        if (page != null) {
+            page.check();
+        }
+    }
+
+    public void setFocused(boolean f) {
+        super.setFocused(f);
+        if (f && page != null) {
+            page.check();
         }
     }
 

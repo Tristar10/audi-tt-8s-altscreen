@@ -33,8 +33,19 @@ public class TtSettingRow extends MenuItemController {
         TtPageRow.backKey(page, e);
     }
 
+    /** v68: our page re-hides stock rows that came back (see TtPage.check). */
+    public void setFocused(boolean f) {
+        super.setFocused(f);
+        if (f && page != null) {
+            page.check();
+        }
+    }
+
     protected void afterConnected() {
         super.afterConnected();
+        if (page != null) {
+            page.check();
+        }
         try {
             // v65: the map-options drawer is built once; show what tt.sh or the other menu set since.
             if (ttModel instanceof ChoiceModel) {
