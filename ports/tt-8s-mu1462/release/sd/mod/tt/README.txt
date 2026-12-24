@@ -13,6 +13,8 @@ How to run a step:
   - MIB2 Toolbox (green engineering menu): once, import the screen with
     MQBCoding -> Customization -> GreenMenu, then restart the green menu. After that
     MQBCoding -> Customization -> TTCarPlay has one button per step (card in slot 1).
+    (A message "cp: Can't open source file ... Custom/GreenMenu/scripts" during the import is
+    harmless: the Toolbox looks for an optional scripts folder.)
 The output of every step is saved in mod/tt/last-run.txt on the card. Nothing restarts
 by itself.
 
@@ -24,7 +26,7 @@ by itself.
               from his official v1.1.10 release (--no-rgd: map only).
  5. install   Unplug the phone first. Backs up every file it changes, on the car and on this card,
               checks both copies, and only then installs. Before you restart, look for
-              'OK    backup: ...' and 'Installed and verified'. Then restart the MMI (hold the knob).
+              'OK    backup: ...' and 'Installed and verified'. Then restart the MMI.
               Keep mod/tt/backups/ and mod/tt/export/ on the card: with them everything can be
               put back by hand, even if restore fails.
  6. restore   Puts every changed file back, then restart the MMI.

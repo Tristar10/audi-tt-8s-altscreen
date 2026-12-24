@@ -37,6 +37,7 @@ This version adds:
 | **Steering-wheel zoom** | The scroll wheel zooms the CarPlay map; optional auto zoom near turns | The stock zoom only scales Audi's map |
 | **Real-time display handover** | The CarPlay tab and our cockpit map share the display controller's few hardware windows. Our renderer keeps its window for the whole session and only switches its picture (about 40 ms). It watches the screen state itself every 25 ms and keeps a shadow of a write-only toggle register. The supervisor has no blocking IPC left. The map comes back in about a third of a second | This was the "CarPlay goes black, then the iPhone disconnects" crash. It is gone in normal switching ([the whole story, with diagrams and the RTOS view](ports/tt-8s-mu1462/wiki/Display-window-handover.md)) |
 | **TT plumbing** | Video output 0 on display 0, layer 60 in the TT's map contexts (including map + banner), TCP 6031 opened in the stock firewall, MMI-Kombi code paths handled | The upstream values are for a different display layout ([differences](ports/tt-8s-mu1462/wiki/TT-differences.md)) |
+| **Settings in the MMI** (v1.0.2) | One row, **AltScreen settings**, in the map options and the MMI settings opens our own page: voice button (Siri or Audi), iPhone card, auto zoom and its strength, bottom strip, turn panel, the **AltScreen map** switch (CarPlay map on the cockpit on/off, live) and the route recorder. Choices survive an MMI restart | The TT has no settings screen for any of this; before, it was `tt.sh` over SSH only |
 | **Test kit** | `tt.sh`: one-command install and undo, a live system-log recorder that survives crashes, timestamped marks, parked tests | Rare faults are found from evidence, not guesses |
 
 How the parts fit together: [system architecture](ports/tt-8s-mu1462/wiki/Architecture.md).
@@ -80,14 +81,17 @@ after about 10 seconds; rarely the phone needs a replug.
 **Rarely, the stock "straight on" arrow shows instead of our turn panel.** This was seen once, on a
 long drive. After switching to the Sport view during a route, the cockpit's right window showed
 Audi's own guidance picture (a plain straight arrow, with our distance and arrival time) instead
-of our panel. It stayed until the MMI was restarted (hold the MMI knob). It has not been
+of our panel. It stayed until the MMI was restarted. It has not been
 reproduced parked, not even by replaying the recorded messages from that drive, so the cause is
 still open. If you see it, please don't restart the MMI straight away: park, save the logs
 (the **logs** button, or `sh tt.sh bug what you saw` over SSH), then restart.
 
 **Waze: the map works, the turn panel and wheel zoom do not.** Waze tells the car it sends no turn
-guidance, so our turn panel stays empty, and it does not act on CarPlay's zoom request from the
-steering wheel. Both are up to Waze. Google Maps and Apple Maps support both.
+guidance, so our turn panel stays empty. The wheel's zoom request does reach the iPhone and is
+handed to Waze's cockpit map within about 10 ms (seen in an iPhone log), but Waze does nothing with
+it. Both are up to Waze. Google Maps and Apple Maps support both.
+
+**iOS:** tested up to iOS 27.2.1 (and 27.2 beta 3 on another car).
 
 **Wireless CarPlay adapters: no wheel zoom.** Tested by [Logan Donaldson](https://gitlab.com/logandonaldson/audi-tt-8s-altscreen) with a Kowan K6: the adapter
 forwards the cockpit map but answers the zoom request itself, so the phone never sees it. With a
@@ -125,6 +129,8 @@ the EU zip (from v1.0.1; tested on one EU car); the MIB2 Toolbox on the head uni
 1. Copy the zip's `mod/` and `Custom/` folders to the root of your SD card (slot 1).
    - Once: MQBCoding → Customization → **GreenMenu** → "Install GreenMenu screens…", then restart
      the green menu. The steps are now buttons under Customization → **TTCarPlay**.
+     The import may end with `cp: Can't open source file ... Custom/GreenMenu/scripts`: harmless
+     (the Toolbox looks for an optional scripts folder; our buttons run from the card).
 2. **check:** read-only. Is this car supported, is the card complete?
 3. **export:** copies two files from your head unit to the card (read-only for the car).
 4. On your computer: `python3 mod/tt/pc/build.py` (on a Mac, copy the folder to the Mac's disk
@@ -132,7 +138,7 @@ the EU zip (from v1.0.1; tested on one EU car); the MIB2 Toolbox on the head uni
    *your* car's files and checks they match the tested build. For the turn panel it also fetches
    chefranov's route-guidance hook from his official release and checks it (`--no-rgd`: map only).
 5. **install**, with the iPhone unplugged. It backs up every file it changes, installs, and checks
-   each file. Then restart the MMI (hold the knob).
+   each file. Then restart the MMI.
 
    Install backs up every file it changes, on the car and on the SD card, checks both copies, and
    stops with nothing changed if either is incomplete (for example a full or write-protected card).

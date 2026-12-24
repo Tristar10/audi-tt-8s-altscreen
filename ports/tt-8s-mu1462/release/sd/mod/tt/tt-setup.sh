@@ -17,7 +17,7 @@
 #   restore  puts back every file the install changed: stock again (flash write)
 #   logs     copies the logs to mod/tt/logs/ for a bug report
 #   recoff   route recorder off for good (one small file on flash); recon turns it back on
-# Never restarts the MMI; do that yourself afterwards (hold the MMI knob).
+# Never restarts the MMI; do that yourself afterwards.
 #
 # Route recorder (in the HMI jar): every route is kept in RAM (/tmp/tt-routes, last 3) until
 # the MMI restarts, or on a card if the HMI can write one; 'logs' copies it to this card. A
@@ -241,7 +241,7 @@ if test "$action" = restore; then
         case "$d" in *.restored|*'*') continue;; esac
         test -d "$d" && { mv "$d" "$d.restored" 2>/dev/null || :; }
     done
-    say 'Restored and verified. Restart the MMI (hold the MMI knob) while parked.'
+    say 'Restored and verified. Restart the MMI while parked.'
     exit 0
 fi
 
@@ -328,7 +328,7 @@ if test "$action" = update; then
         mv "$dest.tt-new" "$dest" && is "$new" "$dest" || { say "Could not replace $dest - run rollback."; exit 1; }
     done < "$backup/manifest"
     say "Updated to $VERSION and verified:$todo"
-    say 'Restart the MMI (hold the MMI knob) while parked, then plug the iPhone in. Back to the older release: rollback.'
+    say 'Restart the MMI while parked, then plug the iPhone in. Back to the older release: rollback.'
     exit 0
 fi
 
@@ -359,7 +359,7 @@ if test "$action" = rollback; then
     for d in "$BACKUPS/${last##*/}" "$D/backups/${last##*/}"; do
         test -d "$d" && { mv "$d" "$d.restored" 2>/dev/null || :; }
     done
-    say 'Rolled back and verified. Restart the MMI (hold the MMI knob) while parked.'
+    say 'Rolled back and verified. Restart the MMI while parked.'
     exit 0
 fi
 
@@ -530,5 +530,5 @@ while IFS='|' read -r name dest mode old new; do
     mv "$dest.tt-new" "$dest" && is "$new" "$dest" || { say "Could not install $dest - run restore."; exit 1; }
 done < "$backup/manifest"
 say "Installed and verified. Backup: $backup (copy on the SD card: mod/tt/backups/${backup##*/})"
-say 'Restart the MMI (hold the MMI knob) while parked, then plug the iPhone in.'
+say 'Restart the MMI while parked, then plug the iPhone in.'
 exit 0

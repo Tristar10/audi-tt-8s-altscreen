@@ -19,6 +19,8 @@ Everything marked "works" was checked on one car (US TT, MU1462), November 2026.
 | CarPlay tab and map switching without drops | Fixed for normal switching (renderer build 5/6, supervisor v9); light-speed flipping out of scope | [Display-window handover](Display-window-handover.md) |
 | Bottom strip with Google/Apple turn text ("Left to Alpha St") | Works | [CarPlay map](CarPlay-map.md#the-bottom-strip) |
 | EU/RoW head unit (MHI2_ER_AU43x_P5098, MU1339) | Release v1.0.1-eu works on one EU car, installed with the MIB2 Toolbox | [EU firmware](TT-differences.md#eu-firmware-mu1339) |
+| Settings in the MMI menus (AltScreen settings page) | Works (v1.0.2) | [Settings menu](Settings-menu.md) |
+| Updating from v1.0.0/v1.0.1 (update / rollback buttons) | Works on the test car and in a PC sandbox | [Recovery](Recovery.md) |
 | Installing with M.I.B. | Do not use: on one EU car the MMI menus stopped working; recovered without the menus | [Recovery](Recovery.md) |
 
 ## Pages
@@ -32,6 +34,7 @@ Everything marked "works" was checked on one car (US TT, MU1462), November 2026.
 - [CarPlay map](CarPlay-map.md): safe area, small-view shift, wheel zoom
 - [Turn-by-turn data](Turn-by-turn-data.md): getting route guidance from the iPhone
 - [Turn panel](Turn-panel.md): our guidance panel, its pictures and its history
+- [Settings menu](Settings-menu.md): the AltScreen settings page in the MMI menus
 
 **Internals**
 - [HMI patching](HMI-patching.md): how `tt-zoom.jar` overrides stock classes, and the rules

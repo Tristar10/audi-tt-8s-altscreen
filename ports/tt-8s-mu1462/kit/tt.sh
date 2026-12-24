@@ -184,7 +184,7 @@ v66|v67|v68)
             cp "$K/tt-zoom-v68.jar" "$JAR.new" && chmod 755 "$JAR.new" && mv "$JAR.new" "$JAR"
             "$T" $V68 "$JAR" && "$T" $SUP_V11 "$SUP" && r=0 || r=1
             ro
-            test $r = 0 && say 'v68 installed. Restart the MMI (hold the knob), then unplug the iPhone, wait 10 s, plug it back in. Back: sh tt.sh v68 undo' || say 'Copy failed - check with: sh tt.sh report'
+            test $r = 0 && say 'v68 installed. Restart the MMI, then unplug the iPhone, wait 10 s, plug it back in. Back: sh tt.sh v68 undo' || say 'Copy failed - check with: sh tt.sh report'
             ;;
         undo)
             test -f "$K/tt-zoom.before-v66.jar" -o -f "$K/cluster_supervisor.sh.before-v66" -o -f "$K/tt.sh.before-v66" || { say 'Nothing to undo.'; exit 1; }
@@ -200,7 +200,7 @@ v66|v67|v68)
                 cp "$K/tt.sh.before-v66" /mnt/app/root/tt.sh.new && chmod 755 /mnt/app/root/tt.sh.new && mv /mnt/app/root/tt.sh.new /mnt/app/root/tt.sh && rm -f "$K/tt.sh.before-v66"
             fi
             ro
-            say 'The jar, supervisor and tt.sh from before v66-v68 are back. Restart the MMI (hold the knob), then replug the iPhone.'
+            say 'The jar, supervisor and tt.sh from before v66-v68 are back. Restart the MMI, then replug the iPhone.'
             ;;
         *) say 'Usage: sh tt.sh v68   |   sh tt.sh v68 undo'; exit 2;;
     esac
@@ -422,7 +422,7 @@ hookfix)
     cp "$src" "$HOOK.new" && chmod 755 "$HOOK.new" && mv "$HOOK.new" "$HOOK"
     "$T" $want "$HOOK" && r=0 || r=1
     ro
-    test $r = 0 && say 'Done. Restart the MMI (hold the MMI knob) to load it.' || say 'Copy failed - check with: sh tt.sh report'
+    test $r = 0 && say 'Done. Restart the MMI to load it.' || say 'Copy failed - check with: sh tt.sh report'
     ;;
 sup)
     # Supervisor v7 (scripts/mksup.py): the cockpit renderer runs for the whole session (started
@@ -963,7 +963,7 @@ tostock)
     mv "$K" "$A/tt"; mv /mnt/app/root/tt.sh "$A/tt.sh" 2>/dev/null
     sync; mount -ur /mnt/system 2>/dev/null; mount -ur /mnt/app 2>/dev/null
     echo 'Stock again (dio_manager, mm-ipod, firewall checked). Our files and your logs are in /mnt/app/root/tt-dev-backup.'
-    echo 'Restart the MMI (hold the knob), check CarPlay works as stock, then do the SD card install.'
+    echo 'Restart the MMI, check CarPlay works as stock, then do the SD card install.'
     exit 0
     ;;
 settings)

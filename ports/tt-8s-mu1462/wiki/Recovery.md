@@ -12,7 +12,7 @@ instead of a sub-folder, and the restore of v1.0.0 and v1.0.1 cannot find it ("N
 Use the restore (or update) of v1.0.2 or later, which looks there too.
 
 Park, phone unplugged. In the green menu: Customization → **TTCarPlay** → **logs** (saves what is
-needed for a bug report), then **restore**. Restart the MMI (hold the knob). The output is in
+needed for a bug report), then **restore**. Restart the MMI. The output is in
 `mod/tt/last-run.txt` and should end with "Restored and verified".
 
 The green menu is opened with its button combination, not from the main menu, so it can still work
