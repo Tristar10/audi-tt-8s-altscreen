@@ -119,9 +119,12 @@ firmware(){
 # current one. Not by name: the head unit's clock starts at 1970 after every boot, so the date in
 # a backup's name says nothing (v1.0.0 looked only for "2*" names and found none). The flash copy
 # first, else the copy on the SD card. Update backups (no dio_manager line) never match.
+# v1.0.0 on a head unit without a date command named the folder "" and wrote its backup straight
+# into tt-backups/ (and the card copy into mod/tt/backups/ or mod/tt/backups/tt-backups/), so those
+# folders themselves are looked at too.
 install_backup(){
     found=
-    for d in "$BACKUPS"/* "$D"/backups/*; do
+    for d in "$BACKUPS" "$BACKUPS"/* "$D/backups" "$D"/backups/*; do
         case "$d" in *.restored|*'*') continue;; esac
         test -f "$d/manifest" || continue
         while IFS='|' read -r name dest mode old new; do
@@ -230,6 +233,9 @@ if test "$action" = restore; then
     mv "$last" "$last.restored"
     sd=$D/backups/${last##*/}
     test "$sd" != "$last" && test -d "$sd" && { mv "$sd" "$sd.restored" 2>/dev/null || :; }
+    # a flat v1.0.0 card copy (mod/tt/backups/manifest): retire it so it is never used again
+    test "$last" != "$D/backups" && test -f "$D/backups/manifest" && is "$(h256 "$last.restored/manifest")" "$D/backups/manifest" \
+        && { mv "$D/backups/manifest" "$D/backups/manifest.restored" 2>/dev/null || :; }
     # update backups belong to that install: retire them too (rollback must not apply them later)
     for d in "$BACKUPS"/update-* "$D"/backups/update-*; do
         case "$d" in *.restored|*'*') continue;; esac
